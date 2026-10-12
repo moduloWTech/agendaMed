@@ -1,16 +1,18 @@
-import { createClient, RealtimeChannel } from '@supabase/supabase-js';
+import { createClient, RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { useEffect } from 'react';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabaseKey, {
-  realtime: {
-    params: {
-      eventsPerSecond: 10,
-    },
-  },
-});
+export const supabase: SupabaseClient | null = (supabaseUrl && supabaseKey)
+  ? createClient(supabaseUrl, supabaseKey, {
+      realtime: {
+        params: {
+          eventsPerSecond: 10,
+        },
+      },
+    })
+  : null;
 
 /**
  * Hook de sincronização multi-dispositivo em tempo real.
@@ -21,26 +23,28 @@ export function useRealtimeSync(tables: string[], onSync: () => void | Promise<v
   useEffect(() => {
     let channel: RealtimeChannel | null = null;
 
-    try {
-      channel = supabase.channel(`realtime-sync-${tables.join('-')}`);
+    if (supabase) {
+      try {
+        channel = supabase.channel(`realtime-sync-${tables.join('-')}`);
 
-      tables.forEach((table) => {
-        channel?.on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table },
-          () => {
-            onSync();
+        tables.forEach((table) => {
+          channel?.on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table },
+            () => {
+              onSync();
+            }
+          );
+        });
+
+        channel.subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            // Conectado com sucesso ao WebSocket
           }
-        );
-      });
-
-      channel.subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          // Conectado com sucesso ao WebSocket
-        }
-      });
-    } catch (e) {
-      console.warn('[Realtime] Falha ao iniciar WebSocket do Supabase, usando polling de fallback:', e);
+        });
+      } catch (e) {
+        console.warn('[Realtime] Falha ao iniciar WebSocket do Supabase, usando polling de fallback:', e);
+      }
     }
 
     // 1. Refetch ao retornar para a janela ou destravar o celular
@@ -61,7 +65,7 @@ export function useRealtimeSync(tables: string[], onSync: () => void | Promise<v
     }, pollIntervalMs);
 
     return () => {
-      if (channel) {
+      if (channel && supabase) {
         supabase.removeChannel(channel);
       }
       window.removeEventListener('focus', handleVisibilityOrFocus);
