@@ -3,6 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PatientUseCase = void 0;
 const zod_1 = require("zod");
 const prisma_config_1 = require("../DB/prisma.config");
+// Datas do formulário representam um dia do calendário, sem fuso horário.
+// Mantém compatibilidade com clientes que já enviam datetime ISO ou Date.
+const birthDateSchema = zod_1.z.union([
+    zod_1.z.iso.date({ error: 'Informe uma data de nascimento válida.' }).transform(value => new Date(`${value}T00:00:00.000Z`)),
+    zod_1.z.string().datetime({ error: 'Informe uma data de nascimento válida.' }),
+    zod_1.z.date({ error: 'Informe uma data de nascimento válida.' }),
+], { error: 'Informe uma data de nascimento válida.' }).optional();
 class PatientUseCase {
     patientRepository;
     userRepository;
@@ -14,7 +21,7 @@ class PatientUseCase {
     async createPatient(data) {
         const schema = zod_1.z.object({
             name: zod_1.z.string().min(2, 'O nome deve ter no mínimo 2 caracteres'),
-            birthDate: zod_1.z.string().datetime().optional().or(zod_1.z.date().optional()),
+            birthDate: birthDateSchema,
             userId: zod_1.z.string().uuid('ID do cuidador (userId) inválido'),
             tenantId: zod_1.z.string().uuid('TenantId inválido'),
         });
@@ -39,7 +46,7 @@ class PatientUseCase {
     async updatePatient(id, tenantId, data) {
         const schema = zod_1.z.object({
             name: zod_1.z.string().min(2, 'O nome deve ter no mínimo 2 caracteres').optional(),
-            birthDate: zod_1.z.string().datetime().optional().or(zod_1.z.date().optional()),
+            birthDate: birthDateSchema,
         });
         const parsedData = schema.parse(data);
         const patient = await this.patientRepository.findById(id, tenantId);

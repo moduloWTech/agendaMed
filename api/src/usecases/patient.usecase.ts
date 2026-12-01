@@ -4,6 +4,14 @@ import { z } from 'zod';
 import type { Patient } from '../generated/prisma/client';
 import { prisma } from '../DB/prisma.config';
 
+// Datas do formulário representam um dia do calendário, sem fuso horário.
+// Mantém compatibilidade com clientes que já enviam datetime ISO ou Date.
+const birthDateSchema = z.union([
+  z.iso.date({ error: 'Informe uma data de nascimento válida.' }).transform(value => new Date(`${value}T00:00:00.000Z`)),
+  z.string().datetime({ error: 'Informe uma data de nascimento válida.' }),
+  z.date({ error: 'Informe uma data de nascimento válida.' }),
+], { error: 'Informe uma data de nascimento válida.' }).optional();
+
 export class PatientUseCase {
   constructor(
     private patientRepository: IPatientRepository,
@@ -13,7 +21,7 @@ export class PatientUseCase {
   async createPatient(data: any): Promise<Patient> {
     const schema = z.object({
       name: z.string().min(2, 'O nome deve ter no mínimo 2 caracteres'),
-      birthDate: z.string().datetime().optional().or(z.date().optional()),
+      birthDate: birthDateSchema,
       userId: z.string().uuid('ID do cuidador (userId) inválido'),
       tenantId: z.string().uuid('TenantId inválido'),
     });
@@ -44,7 +52,7 @@ export class PatientUseCase {
   async updatePatient(id: string, tenantId: string, data: any): Promise<Patient> {
     const schema = z.object({
       name: z.string().min(2, 'O nome deve ter no mínimo 2 caracteres').optional(),
-      birthDate: z.string().datetime().optional().or(z.date().optional()),
+      birthDate: birthDateSchema,
     });
 
     const parsedData = schema.parse(data);

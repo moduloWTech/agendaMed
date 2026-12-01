@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PatientRouter = void 0;
+const zod_1 = require("zod");
 const auth_middleware_1 = require("../middlewares/auth.middleware");
 class PatientRouter {
     patientUseCase;
@@ -21,7 +22,7 @@ class PatientRouter {
                 catch (error) {
                     app.log.error(error);
                     const statusCode = error.name === 'ZodError' ? 400 : 404;
-                    return reply.status(statusCode).send({ error: error.message || 'Erro ao criar paciente' });
+                    return reply.status(statusCode).send({ error: error instanceof zod_1.z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao criar paciente' });
                 }
             });
             // ROTA: Listar Pacientes do Tenant Atual
@@ -74,7 +75,7 @@ class PatientRouter {
                 catch (error) {
                     app.log.error(error);
                     const statusCode = error.name === 'ZodError' ? 400 : 404;
-                    return reply.status(statusCode).send({ error: error.message });
+                    return reply.status(statusCode).send({ error: error instanceof zod_1.z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao atualizar paciente' });
                 }
             });
             // ROTA: Deletar Paciente

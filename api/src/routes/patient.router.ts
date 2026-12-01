@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { FastifyInstance } from 'fastify';
 import { PatientUseCase } from '../usecases/patient.usecase';
 import { authMiddleware } from '../middlewares/auth.middleware';
@@ -19,7 +20,7 @@ export class PatientRouter {
       } catch (error: any) {
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 404;
-        return reply.status(statusCode).send({ error: error.message || 'Erro ao criar paciente' });
+        return reply.status(statusCode).send({ error: error instanceof z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao criar paciente' });
       }
     });
 
@@ -72,7 +73,7 @@ export class PatientRouter {
       } catch (error: any) {
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 404;
-        return reply.status(statusCode).send({ error: error.message });
+        return reply.status(statusCode).send({ error: error instanceof z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao atualizar paciente' });
       }
     });
 
