@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - staging
       - feat/monetizacao-testes
     paths:
       - "api/**"
@@ -13,6 +14,7 @@ on:
   pull_request:
     branches:
       - main
+      - staging
   workflow_dispatch:
 
 jobs:

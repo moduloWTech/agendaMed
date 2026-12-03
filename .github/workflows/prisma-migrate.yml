@@ -5,12 +5,51 @@ on:
   push:
     branches:
       - main
+      - staging
     paths:
       - "api/prisma/**"
       - ".github/workflows/prisma-migrate.yml"
   workflow_dispatch:
 
 jobs:
+  migrate-staging:
+    if: github.ref == 'refs/heads/staging'
+    name: Run Prisma Migrations on Supabase (Staging)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: "api/package-lock.json"
+
+      - name: Install API Dependencies
+        run: npm ci
+        working-directory: api
+
+      - name: Run Prisma Migrate Deploy (Staging)
+        env:
+          SECRET_DIRECT: ${{ secrets.DIRECT_URL_STAGING }}
+          SECRET_DB: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          URL="${SECRET_DIRECT:-$SECRET_DB}"
+          if [ -z "$URL" ]; then
+            echo "::error::Nenhuma secret de banco de staging (STAGING_DATABASE_URL ou DIRECT_URL_STAGING) foi cadastrada no GitHub Secrets."
+            echo "Para resolver, adicione a secret STAGING_DATABASE_URL no seu repositório no GitHub:"
+            echo "  Acesse: Settings -> Secrets and variables -> Actions -> New repository secret"
+            echo "  Nome: STAGING_DATABASE_URL (ou DIRECT_URL_STAGING)"
+            echo "  Valor: URL de conexão do PostgreSQL Supabase (agendaMed-staging)"
+            exit 1
+          fi
+          DATABASE_URL="$URL" npx prisma migrate deploy
+        working-directory: api
+
   migrate:
     if: github.ref == 'refs/heads/main'
     name: Run Prisma Migrations on Supabase
