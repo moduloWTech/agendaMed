@@ -1,3 +1,4 @@
+import { BillingError } from '../billing/policy';
 import { z } from 'zod';
 import { FastifyInstance } from 'fastify';
 import { PatientUseCase } from '../usecases/patient.usecase';
@@ -18,6 +19,7 @@ export class PatientRouter {
         const patient = await this.patientUseCase.createPatient(payload);
         return reply.status(201).send(patient);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 404;
         return reply.status(statusCode).send({ error: error instanceof z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao criar paciente' });
@@ -31,6 +33,7 @@ export class PatientRouter {
         const patients = await this.patientUseCase.getPatientsByTenantId(tenantId);
         return reply.status(200).send(patients);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         return reply.status(400).send({ error: error.message });
       }
@@ -45,6 +48,7 @@ export class PatientRouter {
         const reportData = await this.patientUseCase.getReportData(id, tenantId, startDate, endDate);
         return reply.status(200).send(reportData);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         return reply.status(400).send({ error: error.message || 'Erro ao gerar dados do relatório' });
       }
@@ -58,6 +62,7 @@ export class PatientRouter {
         const patient = await this.patientUseCase.getPatientById(id, tenantId);
         return reply.status(200).send(patient);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         return reply.status(404).send({ error: error.message });
       }
@@ -71,6 +76,7 @@ export class PatientRouter {
         const patient = await this.patientUseCase.updatePatient(id, tenantId, request.body);
         return reply.status(200).send(patient);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 404;
         return reply.status(statusCode).send({ error: error instanceof z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao atualizar paciente' });
@@ -85,6 +91,7 @@ export class PatientRouter {
         await this.patientUseCase.deletePatient(id, tenantId);
         return reply.status(204).send(); // 204 No Content
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         return reply.status(404).send({ error: error.message });
       }

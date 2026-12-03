@@ -28,3 +28,10 @@
 - **NUNCA alterar o teste para mascarar falhas de código:** Se um teste que antes passava começar a falhar após uma alteração no código, NUNCA altere o teste para se adequar ao erro ou enfraquecer asserções. O erro está no código da aplicação e é a aplicação que deve ser corrigida para atender ao teste.
 - **Evolução de Requisitos (TDD):** Caso uma regra de negócio mude intencionalmente por decisão de produto, o teste deve ser atualizado primeiro para refletir o novo contrato e o código implementado em seguida.
 - **Proteção Anti-Regressão:** Toda funcionalidade crítica (cálculo de doses, rotas de cron, autenticação, permissões, multi-tenant) deve possuir cobertura de testes automatizados isolados e passar 100% no CI antes de qualquer deploy.
+
+## 6. Preservação do Funcionamento Existente
+- **Não alterar as regras de negócio nem o layout do que já está funcionando**, em mobile, tablet ou desktop.
+- Antes de qualquer modificação, perguntar: **“Isso vai alterar ou prejudicar algo que já estava funcionando?”** Avaliar o impacto nos fluxos existentes, nas permissões, nos dados e na interface.
+- Se a resposta for sim, **não executar essa alteração**. Procurar uma alternativa que preserve o funcionamento e o layout existentes.
+- Se não houver uma alternativa segura, **perguntar ao usuário antes de prosseguir**, explicando o conflito e as opções para encontrar uma solução em conjunto.
+- Esta regra também se aplica à implementação de planos, monetização e limites de acesso. Um plano proposto não autoriza implicitamente mudanças no comportamento existente que contrariem esta diretriz.

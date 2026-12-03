@@ -1,3 +1,4 @@
+import { enabled, assertFeature, planFor, BillingError } from '../billing/policy';
 import { IUserRepository, IUserCreate } from '../interfaces/user.interface';
 import type { User } from '../generated/prisma/client';
 
@@ -22,9 +23,20 @@ export class UserRepository implements IUserRepository {
         connect: { id: data.patientId }
       };
     }
-    return await prisma.user.create({
-      data: payload,
-    });
+    if (enabled() && data.tenantId) {
+      return prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT "tenantId" FROM "BillingAccount" WHERE "tenantId" = ${data.tenantId} FOR UPDATE`;
+        const account = await tx.billingAccount.findUnique({ where: { tenantId: data.tenantId } });
+        if (account) {
+          assertFeature(planFor(account), 'team');
+          if (!data.patientId || !await tx.patient.findFirst({ where: { id: data.patientId, tenantId: data.tenantId } })) {
+            throw new BillingError('O paciente do convite não pertence a esta família.', 403, 'FORBIDDEN');
+          }
+        }
+        return tx.user.create({ data: payload });
+      });
+    }
+    return await prisma.user.create({ data: payload });
   }
 
   async findByEmail(email: string): Promise<User | null> {
@@ -86,6 +98,10 @@ export class UserRepository implements IUserRepository {
           ownerId: user.id,
         }
       });
+
+      if (enabled() && process.env.BILLING_ENROLL_NEW_TENANTS === 'true') {
+        await tx.billingAccount.create({ data: { tenantId: tenant.id } });
+      }
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },

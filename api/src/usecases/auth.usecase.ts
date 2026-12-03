@@ -1,3 +1,5 @@
+import { billingService } from '../billing/service';
+import { assertFeature, planFor } from '../billing/policy';
 import { IUserRepository } from '../interfaces/user.interface';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -148,6 +150,7 @@ export class AuthUseCase {
     if (!inviteData.tenantId) {
       throw new Error('Convite inválido (Tenant ausente).');
     }
+    assertFeature(planFor(await billingService.account(inviteData.tenantId)), 'team');
 
     // Verifica se email ou telefone já existem
     const existingUserByEmail = await this.userRepository.findByEmail(parsed.email);

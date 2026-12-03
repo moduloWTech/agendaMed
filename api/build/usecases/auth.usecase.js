@@ -4,6 +4,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthUseCase = void 0;
+const service_1 = require("../billing/service");
+const policy_1 = require("../billing/policy");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const zod_1 = require("zod");
 const google_auth_library_1 = require("google-auth-library");
@@ -117,6 +119,7 @@ class AuthUseCase {
         if (!inviteData.tenantId) {
             throw new Error('Convite inválido (Tenant ausente).');
         }
+        (0, policy_1.assertFeature)((0, policy_1.planFor)(await service_1.billingService.account(inviteData.tenantId)), 'team');
         // Verifica se email ou telefone já existem
         const existingUserByEmail = await this.userRepository.findByEmail(parsed.email);
         if (existingUserByEmail)

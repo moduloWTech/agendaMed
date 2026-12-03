@@ -1,3 +1,5 @@
+import { BillingScreen } from './screens/BillingScreen';
+import { BillingBoundary } from './components/billing/BillingBoundary';
 import { useState, useEffect } from 'react';
 import { SplashScreen } from './screens/SplashScreen';
 import { LoginScreen } from './screens/LoginScreen';
@@ -11,7 +13,7 @@ import { AuthLayout } from './components/layout/AuthLayout';
 import { useAuth } from './contexts/AuthContext';
 
 export default function App() {
-  const { isAuthenticated, activePatient, isLoading, logout } = useAuth();
+  const { isAuthenticated, activePatient, isLoading, logout, billingRestricted } = useAuth();
   const [activeTab, setActiveTab] = useState<'agenda' | 'consultas' | 'cofre' | 'perfil'>('agenda');
   const [initialSplash, setInitialSplash] = useState(true);
 
@@ -32,6 +34,7 @@ export default function App() {
   }
 
   if (isAuthenticated) {
+    if (window.location.pathname === '/assinatura' || billingRestricted) return <BillingScreen />;
     if (!activePatient) {
       return <PatientSetupScreen />;
     }
@@ -44,6 +47,7 @@ export default function App() {
     return (
       <AuthLayout currentTab={activeTab} onChangeTab={setActiveTab}>
         {CurrentScreen}
+        <BillingBoundary />
       </AuthLayout>
     );
   }

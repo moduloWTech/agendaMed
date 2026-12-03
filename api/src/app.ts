@@ -1,3 +1,4 @@
+import { registerBillingRoutes } from './billing/routes';
 import fastify, { FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -141,6 +142,7 @@ export class App {
     const cronRouter = new CronRouter(cronUseCase);
 
     // Registrando rotas
+    registerBillingRoutes(this.app);
     userRouter.register(this.app);
     patientRouter.register(this.app);
     medicationRouter.register(this.app);

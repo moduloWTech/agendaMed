@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserRepository = void 0;
+const policy_1 = require("../billing/policy");
 const prisma_config_1 = require("../DB/prisma.config");
 class UserRepository {
     async create(data) {
@@ -21,9 +22,20 @@ class UserRepository {
                 connect: { id: data.patientId }
             };
         }
-        return await prisma_config_1.prisma.user.create({
-            data: payload,
-        });
+        if ((0, policy_1.enabled)() && data.tenantId) {
+            return prisma_config_1.prisma.$transaction(async (tx) => {
+                await tx.$queryRaw `SELECT "tenantId" FROM "BillingAccount" WHERE "tenantId" = ${data.tenantId} FOR UPDATE`;
+                const account = await tx.billingAccount.findUnique({ where: { tenantId: data.tenantId } });
+                if (account) {
+                    (0, policy_1.assertFeature)((0, policy_1.planFor)(account), 'team');
+                    if (!data.patientId || !await tx.patient.findFirst({ where: { id: data.patientId, tenantId: data.tenantId } })) {
+                        throw new policy_1.BillingError('O paciente do convite não pertence a esta família.', 403, 'FORBIDDEN');
+                    }
+                }
+                return tx.user.create({ data: payload });
+            });
+        }
+        return await prisma_config_1.prisma.user.create({ data: payload });
     }
     async findByEmail(email) {
         return await prisma_config_1.prisma.user.findUnique({
@@ -77,6 +89,9 @@ class UserRepository {
                     ownerId: user.id,
                 }
             });
+            if ((0, policy_1.enabled)() && process.env.BILLING_ENROLL_NEW_TENANTS === 'true') {
+                await tx.billingAccount.create({ data: { tenantId: tenant.id } });
+            }
             const updatedUser = await tx.user.update({
                 where: { id: user.id },
                 data: { tenantId: tenant.id }

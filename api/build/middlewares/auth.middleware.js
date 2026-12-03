@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.authMiddleware = authMiddleware;
+const guard_1 = require("../billing/guard");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const prisma_config_1 = require("../DB/prisma.config");
 const env_1 = require("../config/env");
@@ -48,4 +49,5 @@ async function authMiddleware(request, reply) {
             message: 'Sua sessão expirou. Faça login novamente.'
         });
     }
+    return (0, guard_1.billingGuard)(request, reply);
 }

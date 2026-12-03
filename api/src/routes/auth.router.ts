@@ -1,3 +1,4 @@
+import { BillingError } from '../billing/policy';
 import { FastifyInstance } from 'fastify';
 import { AuthUseCase } from '../usecases/auth.usecase';
 import { IRegisterData, ILoginData } from '../types/auth.types';
@@ -17,6 +18,7 @@ export class AuthRouter {
         const result = await this.authUseCase.register(request.body as IRegisterData);
         return reply.status(201).send(result);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 409;
         return reply.status(statusCode).send({ error: error.message });
@@ -29,6 +31,7 @@ export class AuthRouter {
         const result = await this.authUseCase.login(request.body as ILoginData);
         return reply.status(200).send(result);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         return reply.status(401).send({ error: error.message });
       }
@@ -44,6 +47,7 @@ export class AuthRouter {
         const result = await this.authUseCase.loginWithGoogle(body.credential);
         return reply.status(200).send(result);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         return reply.status(401).send({ error: error.message });
       }
@@ -55,6 +59,7 @@ export class AuthRouter {
         const result = await this.authUseCase.acceptInvite(request.body as any);
         return reply.status(201).send(result);
       } catch (error: any) {
+        if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 409;
         return reply.status(statusCode).send({ error: error.message });

@@ -1,3 +1,8 @@
+export class ApiError extends Error {
+  code?: string;
+  constructor(message: string, code?: string) { super(message); this.code = code; }
+}
+
 export const api = {
   get: async (endpoint: string) => {
     return request(endpoint, 'GET');
@@ -44,7 +49,9 @@ async function request(endpoint: string, method: string, body?: any, options?: {
       window.dispatchEvent(new Event('auth:unauthorized'));
     }
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || errorData.error || `HTTP Error ${response.status}`);
+    if (errorData.code === 'BILLING_ACCESS_SUSPENDED') window.dispatchEvent(new Event('billing:suspended'));
+    if (errorData.code === 'PLAN_REQUIRED') window.dispatchEvent(new CustomEvent('billing:required', { detail: errorData.message || errorData.error }));
+    throw new ApiError(errorData.message || errorData.error || `HTTP Error ${response.status}`, errorData.code);
   }
 
   // Se for 204 No Content, retorna nulo para não quebrar no JSON

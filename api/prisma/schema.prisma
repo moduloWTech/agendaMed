@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Tenant {
+  billing BillingAccount?
   id                 String    @id @default(uuid())
   name               String
   ownerId            String
@@ -128,4 +129,16 @@ model PushSubscription {
   auth      String
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Ausência de registro preserva as famílias anteriores à monetização.
+model BillingAccount {
+  tenantId String @id
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reference String @unique @default(uuid())
+  subscriptionId String? @unique
+  status String @default("FREE")
+  paidUntil DateTime?
+  uploadedBytes Int @default(0)
+  updatedAt DateTime @updatedAt
 }

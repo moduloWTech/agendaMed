@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PatientRouter = void 0;
+const policy_1 = require("../billing/policy");
 const zod_1 = require("zod");
 const auth_middleware_1 = require("../middlewares/auth.middleware");
 class PatientRouter {
@@ -20,6 +21,8 @@ class PatientRouter {
                     return reply.status(201).send(patient);
                 }
                 catch (error) {
+                    if (error instanceof policy_1.BillingError)
+                        return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                     app.log.error(error);
                     const statusCode = error.name === 'ZodError' ? 400 : 404;
                     return reply.status(statusCode).send({ error: error instanceof zod_1.z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao criar paciente' });
@@ -33,6 +36,8 @@ class PatientRouter {
                     return reply.status(200).send(patients);
                 }
                 catch (error) {
+                    if (error instanceof policy_1.BillingError)
+                        return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                     app.log.error(error);
                     return reply.status(400).send({ error: error.message });
                 }
@@ -47,6 +52,8 @@ class PatientRouter {
                     return reply.status(200).send(reportData);
                 }
                 catch (error) {
+                    if (error instanceof policy_1.BillingError)
+                        return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                     app.log.error(error);
                     return reply.status(400).send({ error: error.message || 'Erro ao gerar dados do relatório' });
                 }
@@ -60,6 +67,8 @@ class PatientRouter {
                     return reply.status(200).send(patient);
                 }
                 catch (error) {
+                    if (error instanceof policy_1.BillingError)
+                        return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                     app.log.error(error);
                     return reply.status(404).send({ error: error.message });
                 }
@@ -73,6 +82,8 @@ class PatientRouter {
                     return reply.status(200).send(patient);
                 }
                 catch (error) {
+                    if (error instanceof policy_1.BillingError)
+                        return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                     app.log.error(error);
                     const statusCode = error.name === 'ZodError' ? 400 : 404;
                     return reply.status(statusCode).send({ error: error instanceof zod_1.z.ZodError ? error.issues.map(issue => issue.message).join(' ') : error.message || 'Erro ao atualizar paciente' });
@@ -87,6 +98,8 @@ class PatientRouter {
                     return reply.status(204).send(); // 204 No Content
                 }
                 catch (error) {
+                    if (error instanceof policy_1.BillingError)
+                        return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                     app.log.error(error);
                     return reply.status(404).send({ error: error.message });
                 }

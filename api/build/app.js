@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.App = void 0;
+const routes_1 = require("./billing/routes");
 const fastify_1 = __importDefault(require("fastify"));
 const cors_1 = __importDefault(require("@fastify/cors"));
 const helmet_1 = __importDefault(require("@fastify/helmet"));
@@ -122,6 +123,7 @@ class App {
         const cronUseCase = new cron_usecase_1.CronUseCase(cronRepository);
         const cronRouter = new cron_router_1.CronRouter(cronUseCase);
         // Registrando rotas
+        (0, routes_1.registerBillingRoutes)(this.app);
         userRouter.register(this.app);
         patientRouter.register(this.app);
         medicationRouter.register(this.app);

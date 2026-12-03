@@ -1,187 +1,109 @@
-# 🏥 AgendaMed v1.0
+# AgendaMed
 
-> **AgendaMed** é uma plataforma moderna e inteligente (PWA & Web Desktop) desenvolvida para gerenciar o cuidado contínuo de pacientes. Criada com foco em cuidadores, familiares e profissionais de saúde, a aplicação centraliza rotinas médicas, lembretes de medicamentos minuto a minuto, gestão de documentos e históricos de consultas em uma única interface fluida, responsiva e com experiência premium multi-dispositivo.
+O AgendaMed é uma aplicação web e PWA para organizar o cuidado de pacientes em família. Reúne agenda de medicamentos, confirmação de doses, consultas, documentos médicos, notificações e uma equipe de cuidadores com permissões distintas. A interface tem versões próprias para celular e para desktop/tablet.
 
-Desenvolvido por **MWTech** 🚀
+## Funcionalidades
 
----
+- Cadastro de pacientes, medicamentos, horários e consultas.
+- Registro de doses administradas e acompanhamento do histórico.
+- Convite de cuidadores e gestão de acesso pela pessoa administradora da família.
+- Alertas por notificações push, com verificação periódica das doses agendadas.
+- Cofre de documentos e geração de relatórios médicos em PDF.
+- Instalação como PWA em dispositivos compatíveis.
 
-## 📖 Índice
+A integração de assinaturas com Mercado Pago está em desenvolvimento na branch `feat/monetizacao-testes`. Ela adiciona um plano gratuito e o plano Família, mas depende de migração, configuração e publicação para ficar disponível. Regras, variáveis e roteiro de ativação estão em [docs/MONETIZACAO.md](docs/MONETIZACAO.md).
 
-- [Visão Geral do Produto](#-visão-geral-do-produto)
-- [Principais Funcionalidades](#-principais-funcionalidades)
-- [Arquitetura Multi-Dispositivo & Infraestrutura](#-arquitetura-multi-dispositivo--infraestrutura)
-- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
-- [Estrutura do Repositório](#-estrutura-do-repositório)
-- [Como Executar o Projeto Localmente](#-como-executar-o-projeto-localmente)
-- [Notificações Push e PWA](#-notificações-push-e-pwa)
-- [Automação e Deploy (CI/CD)](#-automação-e-deploy-cicd)
-
----
-
-## 🎯 Visão Geral do Produto
-
-O cuidado com a saúde exige precisão e organização. O **AgendaMed** atua como um assistente digital para cuidadores. 
-Ele substitui as antigas planilhas e alarmes de celular confusos por um ecossistema unificado onde você cadastra pacientes, gerencia o estoque de remédios e recebe **alertas instantâneos e insistentes** sempre que for a hora exata de ministrar uma medicação.
-
-Através de uma interface limpa, focada em UX (com modais elegantes, feedback não intrusivo e zero `alert()` nativo), o sistema garante que nenhuma rotina seja esquecida.
-
----
-
-## ✨ Principais Funcionalidades
-
-1. **Gestão de Pacientes e Equipe de Cuidados:** 
-   - Perfis completos para múltiplos pacientes.
-   - Gestão de equipe com níveis de permissão (Admin vs. Cuidador) e convites seguros.
-2. **Controle de Medicamentos & Alertas Escaláveis (Smart Cron):** 
-   - Cadastro detalhado de medicamentos (frequência diária, horários pontuais ou intervalos de 4h/6h/8h/12h).
-   - Motor de Cron automatizado via **Google Cloud Scheduler** + **Google Cloud Run** acionado minuto a minuto.
-   - **Alertas Escaláveis e Insistentes:**
-     - *Minuto 0:* Notificação pontual de dose.
-     - *Minutos 1 a 4:* Lembretes de insistência com contagem de atraso.
-     - *Minuto 5 a 30:* Alerta crítico de segurança.
-     - *Cancelamento Automático:* Para no exato segundo em que qualquer familiar confirma a dose no app.
-3. **Agenda Médica & Consultas:** 
-   - Cadastro, histórico e timeline de consultas médicas, retornos e especialistas com alertas de horário.
-4. **Cofre Médico Digital (Vault):** 
-   - Armazenamento em nuvem de receitas, atestados e laudos com busca em tempo real e filtros por categoria.
-5. **Relatórios Médicos Inteligentes (PDF):** 
-   - Exportação em 1 clique de relatórios clínicos completos de adesão ao tratamento (7, 15, 30 e 60 dias) com estatísticas, tabelas e espaço para carimbo médico.
-6. **Experiência Multi-Dispositivo (PWA Mobile & Desktop/Tablet Dedicado):** 
-   - **Mobile:** Experiência de app nativo PWA/TWA instalável com Bottom Navigation Bar.
-   - **Desktop/Tablet:** Layout split-screen dedicado em 12 colunas, Header horizontal com Dark Mode switcher, cards em grid e modais amplos.
-
----
-
-## 🏗 Arquitetura Multi-Dispositivo & Infraestrutura
-
-O sistema foi arquitetado dividindo as responsabilidades de interface, regras de negócio e persistência na nuvem com **Custo Zero ($0.00/mês)**:
-
-```
-                  ┌─────────────────────────────────────┐
-                  │    Frontend PWA & Web (Vercel)      │
-                  │  CDN Global, HTTPS, PWA / Desktop   │
-                  └──────────────────┬──────────────────┘
-                                     │ HTTPS
-                                     ▼
-┌────────────────────────┐      ┌─────────────────────────────────────┐
-│ Google Cloud Scheduler │ ────▶│     Backend API (Google Cloud Run)   │
-│ (Ping a cada 1 minuto) │ HTTPS│  Fastify, Clean Arch (R-U-R), Zod   │
-└────────────────────────┘      └──────────────────┬──────────────────┘
-                                                   │
-                        ┌──────────────────────────┴──────────────────────────┐
-                        ▼                                                     ▼
-        ┌───────────────────────────────┐                     ┌───────────────────────────────┐
-        │   Supabase PostgreSQL DB      │                     │    Supabase Cloud Storage     │
-        │   Prisma ORM (Modelos de Dados)│                    │    Receitas, Laudos e PDFs    │
-        └───────────────────────────────┘                     └───────────────────────────────┘
-```
-
-- **Frontend (Vite + React PWA):** Hospedado na Vercel com carregamento ultra-rápido via CDN global, service worker com cache inteligente e PWA instalável.
-- **Backend (Node.js + Fastify no Google Cloud Run):** Container Docker escalável operando no *Always Free Tier* do Google Cloud (`us-central1`), com tempo de resposta em milissegundos e SSL automático.
-- **Despertador Contínuo (Google Cloud Scheduler):** Executa o endpoint de cron minuto a minuto no fuso horário `America/Fortaleza` sem necessidade de servidores caros ligados 24/7.
-- **Banco de Dados & Storage (Supabase):** PostgreSQL relacional com tipagem estrita via Prisma ORM e bucket seguro para imagens e documentos médicos.
-
----
-
-## 💻 Tecnologias Utilizadas
-
-### Frontend
-- **React 19** (Hooks, Context API)
-- **TypeScript** (Tipagem estrita de ponta a ponta)
-- **Vite** (Build ultra-rápido)
-- **Tailwind CSS** (Design System responsivo Mobile/Desktop)
-- **Lucide React** (Ícones modernos)
-- **Vite PWA** (Service Worker, Manifest, Ícones de instalação)
-- **jsPDF & jspdf-autotable** (Geração de relatórios médicos A4)
-
-### Backend (API)
-- **Node.js** com **Fastify** (Roteamento veloz)
-- **TypeScript**
-- **Arquitetura Limpa (Clean Architecture):** Interfaces ➔ Repositories ➔ UseCases ➔ Routers
-- **Prisma ORM** (Modelagem de dados)
-- **PostgreSQL** (via Supabase)
-- **Web-Push** (Criptografia RFC 8292 e disparo de notificações push)
-- **Google Cloud Run & Cloud Scheduler** (Infraestrutura de nuvem Serverless)
-
----
-
-## 📁 Estrutura do Repositório
+## Arquitetura
 
 ```text
-agendaMed/
-│
-├── frontend/             # Aplicação Web / PWA (React)
-│   ├── src/
-│   │   ├── components/   # Componentes isolados (UI, Navbar Desktop, Modais)
-│   │   ├── contexts/     # Contextos globais (AuthContext, FeedbackContext, PwaUpdateContext)
-│   │   ├── hooks/        # Hooks customizados (useTheme, usePwaInstall)
-│   │   ├── screens/      # Telas (Agenda, Appointments, Vault, Profile, Login)
-│   │   └── services/     # Clientes de API e push notifications
-│   └── package.json
-│
-├── api/                  # Servidor Backend (Node.js)
-│   ├── prisma/           # Schema do Prisma (schema.prisma)
-│   ├── src/
-│   │   ├── interfaces/   # Contratos e DTOs (OOP)
-│   │   ├── repositories/ # Camada de acesso a dados (Prisma)
-│   │   ├── usecases/     # Regras de negócio e validações
-│   │   ├── routes/       # Adaptadores HTTP (Fastify Routers)
-│   │   ├── services/     # Serviços de infra (Push, Cron, WhatsApp)
-│   │   └── app.ts        # Injeção de dependências e inicialização
-│   ├── Dockerfile        # Container multi-stage Alpine para Cloud Run
-│   └── package.json
-│
-└── README.md
+Navegador / PWA (React + Vite)
+        │ HTTPS
+        ▼
+API (Node.js + Fastify)
+        ├── PostgreSQL via Prisma: usuários, pacientes, cuidados e assinaturas
+        ├── Supabase Storage: imagens e documentos
+        ├── Web Push: notificações
+        └── Mercado Pago: assinaturas, quando habilitadas
+
+Google Cloud Scheduler ──▶ API: verificação periódica dos lembretes
 ```
 
----
+O frontend usa React 19, TypeScript, Vite, Tailwind CSS e `vite-plugin-pwa`. A API usa Node.js, TypeScript, Fastify, Zod, Prisma e PostgreSQL. O código da API organiza rotas, casos de uso e repositórios; o Prisma define o esquema e as migrações em `api/prisma/`. A autenticação inclui Google OAuth e controles de acesso por família. O frontend pode ser hospedado na Vercel e a API possui Dockerfile para Google Cloud Run; banco e arquivos usam Supabase na configuração atual.
 
-## 🚀 Como Executar o Projeto Localmente
+A cobrança da infraestrutura depende de uso, limites e configuração de cada provedor. Não há garantia de custo mensal zero.
 
-### Pré-requisitos
-- Node.js (v18+)
-- PostgreSQL rodando localmente ou link de banco em nuvem (ex: Supabase)
+## Estrutura do repositório
 
-### 1. Configurando o Backend (API)
+| Caminho | Responsabilidade |
+| --- | --- |
+| `frontend/src/screens/` | Telas da aplicação |
+| `frontend/src/components/` | Componentes, formulários e modais |
+| `frontend/src/contexts/` e `frontend/src/services/` | Estado de autenticação e comunicação com serviços |
+| `api/src/routes/` | Rotas HTTP |
+| `api/src/usecases/` e `api/src/repositories/` | Regras de negócio e persistência |
+| `api/src/billing/` | Assinaturas, permissões e webhook do Mercado Pago |
+| `api/prisma/` | Modelo de dados e migrações |
+| `.github/workflows/` | CI e migrações automatizadas |
+| `docs/` | Documentação complementar |
+
+## Execução local
+
+Use Node.js 22, npm e um banco PostgreSQL de desenvolvimento. As variáveis de exemplo estão em `api/.env.example` e `frontend/.env.example`. Copie cada arquivo para `.env` na respectiva pasta e substitua os valores de exemplo. Nunca coloque tokens privados em variáveis `VITE_`: elas são incorporadas ao frontend.
+
+Em um terminal, inicie a API:
+
 ```bash
 cd api
-npm install
-npx prisma generate
-npx prisma db push
+npm ci
+cp .env.example .env
+# Configure DATABASE_URL, JWT_SECRET, CRON_SECRET e as demais integrações necessárias.
+npx prisma migrate deploy
 npm run dev
 ```
 
-### 2. Configurando o Frontend
-Em um novo terminal:
+A API escuta a porta `3333` por padrão (`PORT` pode alterá-la). A rota `GET /api/health` permite conferir se o servidor respondeu. Execute migrações somente no banco que você pretende alterar; `prisma migrate deploy` aplica as migrações pendentes.
+
+Em outro terminal, inicie o frontend:
+
 ```bash
 cd frontend
-npm install
+npm ci
+cp .env.example .env
+# Defina VITE_API_URL=http://localhost:3333 e as chaves públicas necessárias.
 npm run dev
 ```
-Acesse `http://localhost:5173` no navegador.
 
----
+O Vite informa a URL local no terminal, normalmente `http://localhost:5173`. Se usar outra origem, configure `FRONTEND_URL` na API para permitir as requisições via CORS. Para login Google, notificações push, armazenamento e pagamentos funcionarem, configure também as credenciais correspondentes nos ambientes apropriados. As assinaturas ficam desativadas por padrão.
 
-## 🔔 Notificações Push e PWA
+## Variáveis de ambiente
 
-### Motor de Fuso Horário (Timezone Engine)
-Utilizando `Intl.DateTimeFormat` configurado para `America/Fortaleza`, a API calcula o disparo correto dos medicamentos garantindo que pacientes brasileiros sejam notificados na exata hora local cadastrada, mesmo se o servidor estiver em UTC nos EUA.
+| API (`api/.env`) | Uso |
+| --- | --- |
+| `DATABASE_URL` | Conexão PostgreSQL usada pela aplicação e pelo Prisma |
+| `JWT_SECRET`, `CRON_SECRET` | Assinatura de sessões e proteção da rotina agendada |
+| `FRONTEND_URL` | Origem adicional aceita pelo CORS |
+| `GOOGLE_CLIENT_ID` | Login Google |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Armazenamento no Supabase |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Notificações web push |
+| `BILLING_ENABLED`, `BILLING_ENROLL_NEW_TENANTS`, `BILLING_FRONTEND_URL` | Ativação e retorno da assinatura |
+| `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `MP_LIVE_MODE` | Credenciais e modo de pagamento do Mercado Pago |
 
-### Notificações Push & Chaves VAPID
-O sistema utiliza o padrão W3C **VAPID** (*Voluntary Application Server Identification*):
-- **`VAPID_PUBLIC_KEY` (Pública):** Utilizada no Frontend para registrar a permissão de notificação nos servidores do Google (FCM) ou Apple (APNs).
-- **`VAPID_PRIVATE_KEY` (Privada):** Armazenada no Cloud Run, utilizada pelo `CronUseCase` para assinar e entregar alertas na tela de bloqueio com custo zero.
+O frontend usa `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_GOOGLE_CLIENT_ID` e `VITE_BILLING_ENABLED`. Consulte os arquivos `.env.example` para a lista atual. Mantenha os arquivos `.env` fora do controle de versão.
 
----
+## Testes e build
 
-## ⚙️ Automação e Deploy (CI/CD)
+```bash
+cd api
+npm test
+npm run build
+npx prisma validate
+```
 
-1. **Frontend na Vercel:** Deploy contínuo a cada `push` na branch `main`.
-2. **Backend no Google Cloud Run:** Compilação automática do `api/Dockerfile` pelo Cloud Build a cada commit na `main`.
-3. **Google Cloud Scheduler:** Job agendado `* * * * *` chamando `GET /api/cron/check-medications`.
-4. **Validação Contínua (GitHub Actions):** `.github/workflows/ci.yml` executa Typecheck (`tsc`), linting (`oxlint`), testes (`vitest`) e build antes de cada release.
-5. **Migrações de Banco:** `.github/workflows/prisma-migrate.yml` aplica migrações Prisma automaticamente no Supabase.
+```bash
+cd frontend
+npm test
+npm run lint
+npm run build
+```
 
----
-*Documentação mantida e atualizada pela equipe da MWTech.*
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa validação do Prisma, testes, lint, tipagem e builds. O workflow [`.github/workflows/prisma-migrate.yml`](.github/workflows/prisma-migrate.yml) aplica migrações na `main` quando há mudanças em `api/prisma/`; depende da secret de conexão configurada no GitHub. Publicação de código e ativação de recursos de cobrança devem ser coordenadas com a migração do banco.

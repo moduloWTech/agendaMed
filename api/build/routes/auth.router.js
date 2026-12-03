@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthRouter = void 0;
+const policy_1 = require("../billing/policy");
 class AuthRouter {
     authUseCase;
     constructor(authUseCase) {
@@ -18,6 +19,8 @@ class AuthRouter {
                 return reply.status(201).send(result);
             }
             catch (error) {
+                if (error instanceof policy_1.BillingError)
+                    return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                 app.log.error(error);
                 const statusCode = error.name === 'ZodError' ? 400 : 409;
                 return reply.status(statusCode).send({ error: error.message });
@@ -30,6 +33,8 @@ class AuthRouter {
                 return reply.status(200).send(result);
             }
             catch (error) {
+                if (error instanceof policy_1.BillingError)
+                    return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                 app.log.error(error);
                 return reply.status(401).send({ error: error.message });
             }
@@ -45,6 +50,8 @@ class AuthRouter {
                 return reply.status(200).send(result);
             }
             catch (error) {
+                if (error instanceof policy_1.BillingError)
+                    return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                 app.log.error(error);
                 return reply.status(401).send({ error: error.message });
             }
@@ -56,6 +63,8 @@ class AuthRouter {
                 return reply.status(201).send(result);
             }
             catch (error) {
+                if (error instanceof policy_1.BillingError)
+                    return reply.status(error.statusCode).send({ error: error.message, code: error.code });
                 app.log.error(error);
                 const statusCode = error.name === 'ZodError' ? 400 : 409;
                 return reply.status(statusCode).send({ error: error.message });

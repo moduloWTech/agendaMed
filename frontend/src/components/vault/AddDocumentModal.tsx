@@ -39,7 +39,7 @@ export function AddDocumentModal({ onClose }: AddDocumentModalProps) {
         const formData = new FormData();
         formData.append('file', selectedFile);
 
-        const uploadRes = await api.post('/api/upload', formData, {
+        const uploadRes = await api.post('/api/upload?purpose=document', formData, {
           isMultipart: true,
         });
         

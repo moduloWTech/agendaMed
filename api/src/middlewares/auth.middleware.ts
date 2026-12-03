@@ -1,3 +1,4 @@
+import { billingGuard } from '../billing/guard';
 import { FastifyRequest, FastifyReply } from 'fastify';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../DB/prisma.config';
@@ -49,4 +50,5 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
       message: 'Sua sessão expirou. Faça login novamente.'
     });
   }
+  return billingGuard(request, reply);
 }

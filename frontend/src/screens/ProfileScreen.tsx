@@ -33,6 +33,14 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [billingEnabled, setBillingEnabled] = useState(false);
+  useEffect(() => {
+    if (import.meta.env.VITE_BILLING_ENABLED !== 'true') return;
+    let current = true;
+    api.get('/api/billing/status').then(status => { if (current) setBillingEnabled(status.enabled); }).catch(() => {});
+    return () => { current = false; };
+  }, []);
+  const billingLink = billingEnabled ? <ProfileMenuItem icon={<FileText />} title="Plano da família" subtitle="Assinatura e recursos disponíveis" onClick={() => { window.location.href = '/assinatura'; }} /> : null;
 
   // Estados para o Modal de Edição de Paciente
   const [isEditPatientModalOpen, setIsEditPatientModalOpen] = useState(false);
@@ -160,6 +168,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
 
             <h2 className="text-sm font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-6 px-2">Conta</h2>
 
+            {billingLink}
             <ProfileMenuItem
               icon={<User />}
               title="Meus Dados"
@@ -330,6 +339,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 </div>
               </div>
 
+              {billingLink}
               <ProfileMenuItem
                 icon={<User />}
                 title="Editar Meus Dados"

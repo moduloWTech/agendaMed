@@ -12,6 +12,7 @@ on:
 
 jobs:
   migrate:
+    if: github.ref == 'refs/heads/main'
     name: Run Prisma Migrations on Supabase
     runs-on: ubuntu-latest
     timeout-minutes: 10

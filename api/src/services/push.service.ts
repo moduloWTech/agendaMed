@@ -1,3 +1,4 @@
+import { enabled, planFor } from '../billing/policy';
 import webpush from 'web-push';
 import { prisma } from '../DB/prisma.config';
 
@@ -59,6 +60,10 @@ export class PushService {
   }
 
   async sendNotificationToUsers(userIds: string[], payload: any) {
+    if (enabled()) {
+      const users = await prisma.user.findMany({ where: { id: { in: userIds } }, include: { tenant: { include: { billing: true } } } });
+      userIds = users.filter(user => user.tenant && (planFor(user.tenant.billing) !== 'FREE' || user.tenant.ownerId === user.id)).map(user => user.id);
+    }
     const subscriptions = await prisma.pushSubscription.findMany({
       where: { userId: { in: userIds } }
     });

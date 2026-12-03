@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.pushService = exports.PushService = void 0;
+const policy_1 = require("../billing/policy");
 const web_push_1 = __importDefault(require("web-push"));
 const prisma_config_1 = require("../DB/prisma.config");
 class PushService {
@@ -56,6 +57,10 @@ class PushService {
         });
     }
     async sendNotificationToUsers(userIds, payload) {
+        if ((0, policy_1.enabled)()) {
+            const users = await prisma_config_1.prisma.user.findMany({ where: { id: { in: userIds } }, include: { tenant: { include: { billing: true } } } });
+            userIds = users.filter(user => user.tenant && ((0, policy_1.planFor)(user.tenant.billing) !== 'FREE' || user.tenant.ownerId === user.id)).map(user => user.id);
+        }
         const subscriptions = await prisma_config_1.prisma.pushSubscription.findMany({
             where: { userId: { in: userIds } }
         });
