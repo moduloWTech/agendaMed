@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../../services/api';
+import { api, ApiError } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { Users, Phone, User, Loader2, CheckCircle2, Copy, Check, ExternalLink } from 'lucide-react';
 
@@ -60,7 +60,11 @@ export function InviteCaregiverModal({ onClose, onSuccess }: InviteCaregiverModa
         setError('Não foi possível gerar o link de convite.');
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Erro ao enviar convite');
+      if (err instanceof ApiError && err.code === 'PLAN_REQUIRED') {
+        onClose();
+        return;
+      }
+      setError(err.response?.data?.error || err.message || 'Erro ao enviar convite');
     } finally {
       setIsLoading(false);
     }

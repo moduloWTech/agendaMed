@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Calendar, AlertCircle, User, Activity, ChevronLeft, Download } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, ApiError } from '../../services/api';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -41,6 +41,10 @@ export function MedicalReportModal({ patientId, patientName, onClose }: MedicalR
       const data = await api.get(`/api/patients/${patientId}/report-data?startDate=${startDate}&endDate=${endDate}`);
       setReportData(data);
     } catch (err: any) {
+      if (err instanceof ApiError && err.code === 'PLAN_REQUIRED') {
+        onClose();
+        return;
+      }
       console.error(err);
       setError(err.message || 'Erro ao carregar dados do relatório.');
     } finally {

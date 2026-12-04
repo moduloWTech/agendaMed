@@ -34,13 +34,35 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [billingEnabled, setBillingEnabled] = useState(false);
+  const [billingPlan, setBillingPlan] = useState<'FREE' | 'FAMILY' | 'LEGACY' | null>(null);
   useEffect(() => {
     if (import.meta.env.VITE_BILLING_ENABLED !== 'true') return;
     let current = true;
-    api.get('/api/billing/status').then(status => { if (current) setBillingEnabled(status.enabled); }).catch(() => {});
+    api.get('/api/billing/status').then(status => {
+      if (current) {
+        setBillingEnabled(status.enabled);
+        setBillingPlan(status.enabled ? status.plan : null);
+      }
+    }).catch(() => {});
     return () => { current = false; };
   }, []);
   const billingLink = billingEnabled ? <ProfileMenuItem icon={<FileText />} title="Plano da família" subtitle="Assinatura e recursos disponíveis" onClick={() => { window.location.href = '/assinatura'; }} /> : null;
+
+  const handleOpenReport = () => {
+    if (billingEnabled && billingPlan === 'FREE') {
+      window.dispatchEvent(new CustomEvent('billing:required', { detail: 'Gerar relatórios PDF faz parte do plano Família.' }));
+      return;
+    }
+    setIsReportModalOpen(true);
+  };
+
+  const handleOpenInvite = () => {
+    if (billingEnabled && billingPlan === 'FREE') {
+      window.dispatchEvent(new CustomEvent('billing:required', { detail: 'Compartilhar os cuidados faz parte do plano Família.' }));
+      return;
+    }
+    setIsInviteModalOpen(true);
+  };
 
   // Estados para o Modal de Edição de Paciente
   const [isEditPatientModalOpen, setIsEditPatientModalOpen] = useState(false);
@@ -147,7 +169,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                   icon={<FileText className="text-[var(--color-primary)] dark:text-slate-300" />}
                   title="Relatório Médico em PDF"
                   subtitle="Histórico de adesão e medicações para a consulta"
-                  onClick={() => setIsReportModalOpen(true)}
+                  onClick={handleOpenReport}
                 />
               </div>
             )}
@@ -155,7 +177,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
             {/* Seção: Equipe de Cuidados */}
             <CareTeamHeader
               userRole={user?.role}
-              onAddClick={() => setIsInviteModalOpen(true)}
+              onAddClick={handleOpenInvite}
             />
 
             <CaregiversList
@@ -249,7 +271,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
           <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
             {activePatient && (
               <button
-                onClick={() => setIsReportModalOpen(true)}
+                onClick={handleOpenReport}
                 className="flex items-center gap-2.5 px-5 py-3.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm rounded-2xl backdrop-blur-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
               >
                 <FileText className="w-4 h-4 text-cyan-400" />
@@ -258,7 +280,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
             )}
 
             <button
-              onClick={() => setIsInviteModalOpen(true)}
+              onClick={handleOpenInvite}
               className="flex items-center gap-2.5 px-6 py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white font-bold text-sm rounded-2xl shadow-lg shadow-[var(--color-primary)]/30 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
               <UserPlus className="w-5 h-5" />
@@ -298,7 +320,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
             <div className="bg-white dark:bg-slate-800 p-6 lg:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
               <CareTeamHeader
                 userRole={user?.role}
-                onAddClick={() => setIsInviteModalOpen(true)}
+                onAddClick={handleOpenInvite}
               />
 
               <div className="mt-4">
