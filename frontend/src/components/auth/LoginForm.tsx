@@ -7,7 +7,7 @@ import { GoogleLogin } from '@react-oauth/google';
 
 export function LoginForm() {
   const { login, register, loginWithGoogle } = useAuth();
-  
+
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -58,16 +58,16 @@ export function LoginForm() {
   };
 
   return (
-    <div 
-      className="w-full max-w-md bg-white/95 dark:bg-slate-800/95 backdrop-blur-md rounded-3xl shadow-xl p-6 sm:p-8 border border-white/50 dark:border-slate-700/60 animate-in fade-in zoom-in-95 duration-500 overflow-y-auto"
-    >
+    <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[32px] shadow-[0_20px_60px_rgba(4,39,58,0.08)] dark:shadow-black/40 p-7 sm:p-9 border border-slate-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-500 overflow-y-auto">
       {/* Title & Subtitle */}
       <div className="mb-6">
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h2 className="text-2xl font-black text-[#04273A] dark:text-white tracking-tight">
           {mode === 'login' ? 'Acesse sua conta' : 'Crie sua conta familiar'}
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          {mode === 'login' ? 'Entre com seu e-mail ou Google para continuar' : 'Cadastre-se para coordenar os cuidados do seu familiar'}
+          {mode === 'login'
+            ? 'Entre com seu e-mail ou Google para continuar'
+            : 'Cadastre-se para coordenar os cuidados do seu familiar'}
         </p>
       </div>
 
@@ -81,27 +81,35 @@ export function LoginForm() {
             }}
             useOneTap
             shape="pill"
-            theme="filled_blue"
+            theme="outline"
             size="large"
           />
         </div>
-        <div className="relative flex py-2 items-center">
-          <div className="flex-grow border-t border-gray-200 dark:border-slate-700"></div>
-          <span className="flex-shrink-0 mx-4 text-gray-400 dark:text-slate-500 text-xs uppercase font-medium">ou continue com e-mail</span>
-          <div className="flex-grow border-t border-gray-200 dark:border-slate-700"></div>
+        <div className="relative flex py-1.5 items-center">
+          <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+          <span className="flex-shrink-0 mx-4 text-slate-400 dark:text-slate-500 text-[11px] uppercase font-bold tracking-wider">
+            ou continue com e-mail
+          </span>
+          <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5 w-full">
-        {/* Opções de Abas */}
-        <div className="flex bg-gray-100 dark:bg-slate-900/60 p-1 rounded-xl mb-2" role="tablist">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full">
+        {/* Opções de Abas em Pill */}
+        <div className="flex bg-[#F4F7FA] dark:bg-slate-800 p-1.5 rounded-2xl mb-1" role="tablist">
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'login'}
-            onClick={() => { setMode('login'); setError(false); setMessage(''); }}
-            className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-              mode === 'login' ? 'bg-white dark:bg-slate-800 text-[var(--color-primary)] dark:text-cyan-400 shadow-sm' : 'text-gray-500 dark:text-slate-400 hover:text-gray-700'
+            onClick={() => {
+              setMode('login');
+              setError(false);
+              setMessage('');
+            }}
+            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all cursor-pointer ${
+              mode === 'login'
+                ? 'bg-[#04273A] dark:bg-[#CBE6EB] text-white dark:text-[#04273A] shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
             }`}
           >
             Entrar
@@ -110,9 +118,15 @@ export function LoginForm() {
             type="button"
             role="tab"
             aria-selected={mode === 'register'}
-            onClick={() => { setMode('register'); setError(false); setMessage(''); }}
-            className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-              mode === 'register' ? 'bg-white dark:bg-slate-800 text-[var(--color-primary)] dark:text-cyan-400 shadow-sm' : 'text-gray-500 dark:text-slate-400 hover:text-gray-700'
+            onClick={() => {
+              setMode('register');
+              setError(false);
+              setMessage('');
+            }}
+            className={`flex-1 py-2.5 text-sm font-bold rounded-xl transition-all cursor-pointer ${
+              mode === 'register'
+                ? 'bg-[#04273A] dark:bg-[#CBE6EB] text-white dark:text-[#04273A] shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
             }`}
           >
             Criar Conta
@@ -167,36 +181,44 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="text-gray-400 hover:text-[var(--color-primary)] dark:hover:text-slate-200 transition-colors p-1.5 focus:outline-none cursor-pointer"
+              className="text-slate-400 hover:text-[#04273A] dark:hover:text-slate-200 transition-colors p-1.5 focus:outline-none cursor-pointer"
               aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
               title={showPassword ? 'Ocultar senha' : 'Exibir senha'}
               tabIndex={-1}
             >
-              {showPassword ? (
-                <EyeOff className="w-5 h-5" />
-              ) : (
-                <Eye className="w-5 h-5" />
-              )}
+              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
             </button>
           }
         />
 
         {error && (
-          <div role="alert" className="bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300 p-4 rounded-xl text-sm font-medium border border-red-100 dark:border-red-900/50 flex items-start gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          <div
+            role="alert"
+            className="bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 p-4 rounded-2xl text-sm font-medium border border-rose-100 dark:border-rose-900/50 flex items-start gap-3"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5 shrink-0 mt-0.5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
             <span>{message}</span>
           </div>
         )}
 
-        <div className="mt-2 pt-2">
+        <div className="mt-2 pt-1">
           <Button
             type="submit"
             variant="primary"
             fullWidth
             disabled={isLoading || (mode === 'register' && phoneWhats.length < 10)}
-            className="py-3.5 text-base shadow-lg shadow-[var(--color-primary)]/20"
+            className="py-3.5 text-base rounded-full shadow-lg shadow-[#04273A]/20"
           >
             {isLoading ? 'Processando...' : mode === 'login' ? 'Entrar' : 'Cadastrar Família'}
           </Button>

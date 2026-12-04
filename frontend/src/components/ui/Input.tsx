@@ -14,7 +14,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-gray-700 dark:text-slate-300 font-medium text-[16px] ml-1">
+          <label
+            htmlFor={inputId}
+            className="text-slate-700 dark:text-slate-300 font-bold text-xs uppercase tracking-wide ml-1"
+          >
             {label}
           </label>
         )}
@@ -23,25 +26,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             ref={ref}
             className={`
-              w-full min-h-[56px] px-6 py-3 bg-[#F8FAFC] dark:bg-slate-800 text-gray-900 dark:text-slate-100 text-lg
-              border-2 rounded-[24px] transition-all duration-300
-              focus:outline-none focus:ring-4 focus:ring-[var(--color-secondary)] placeholder:text-gray-400 dark:placeholder:text-slate-500
-              ${error ? 'border-[var(--color-alert)]' : 'border-transparent focus:border-[var(--color-primary)] dark:focus:border-slate-500 hover:border-gray-200 dark:hover:border-slate-700'}
-              ${rightElement ? 'pr-14' : ''}
+              w-full min-h-[52px] px-4 py-3 bg-[#F4F7FA] dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 text-sm font-medium
+              border rounded-2xl transition-all duration-200
+              focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-4 focus:ring-[#CBE6EB]/60 dark:focus:ring-cyan-500/20 placeholder:text-slate-400 dark:placeholder:text-slate-500
+              ${error ? 'border-[var(--color-alert)]' : 'border-transparent focus:border-[#04273A] dark:focus:border-[#CBE6EB] hover:border-slate-200 dark:hover:border-slate-700'}
+              ${rightElement ? 'pr-12' : ''}
               ${className}
             `}
             {...props}
           />
           {rightElement && (
-            <div className="absolute right-4 flex items-center justify-center">
-              {rightElement}
-            </div>
+            <div className="absolute right-3 flex items-center justify-center">{rightElement}</div>
           )}
         </div>
         {error && (
-          <span className="text-[var(--color-alert)] text-sm ml-1 mt-1 font-medium">
-            {error}
-          </span>
+          <span className="text-[var(--color-alert)] text-xs ml-1 mt-0.5 font-semibold">{error}</span>
         )}
       </div>
     );

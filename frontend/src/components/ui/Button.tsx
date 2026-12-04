@@ -5,30 +5,31 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
-export function Button({ 
-  children, 
-  variant = 'primary', 
-  fullWidth = false, 
-  className = '', 
-  ...props 
+export function Button({
+  children,
+  variant = 'primary',
+  fullWidth = false,
+  className = '',
+  ...props
 }: ButtonProps) {
-  
-  const baseStyles = "min-h-[56px] rounded-[32px] font-bold text-lg transition-all duration-300 flex items-center justify-center px-8 py-3 disabled:opacity-50 disabled:cursor-not-allowed";
-  
+  const baseStyles =
+    'min-h-[52px] rounded-full font-bold text-base transition-all duration-300 flex items-center justify-center px-7 py-3 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+
   const variants = {
-    primary: "bg-[var(--color-primary)] text-white hover:bg-[var(--color-accent)] active:scale-[0.98] shadow-xl shadow-[var(--color-primary)]/20",
-    success: "bg-[var(--color-success)] text-white hover:opacity-90 active:scale-[0.98] shadow-lg shadow-[var(--color-success)]/20",
-    alert: "bg-[var(--color-alert)] text-white hover:opacity-90 active:scale-[0.98] shadow-lg shadow-[var(--color-alert)]/20",
-    outline: "bg-transparent border-2 border-gray-200 text-gray-700 hover:bg-gray-50 active:bg-gray-100",
+    primary:
+      'bg-[#04273A] dark:bg-[#CBE6EB] text-white dark:text-[#04273A] hover:bg-[#175C7A] dark:hover:bg-white active:scale-[0.98] shadow-lg shadow-[#04273A]/20',
+    success:
+      'bg-[var(--color-success)] text-white hover:opacity-90 active:scale-[0.98] shadow-lg shadow-[var(--color-success)]/20',
+    alert:
+      'bg-[var(--color-alert)] text-white hover:opacity-90 active:scale-[0.98] shadow-lg shadow-[var(--color-alert)]/20',
+    outline:
+      'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[#04273A] dark:text-slate-200 hover:bg-[#F4F7FA] dark:hover:bg-slate-800 active:scale-[0.98]',
   };
 
-  const widthStyle = fullWidth ? "w-full" : "w-auto";
+  const widthStyle = fullWidth ? 'w-full' : 'w-auto';
 
   return (
-    <button 
-      className={`${baseStyles} ${variants[variant]} ${widthStyle} ${className}`}
-      {...props}
-    >
+    <button className={`${baseStyles} ${variants[variant]} ${widthStyle} ${className}`} {...props}>
       {children}
     </button>
   );

@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { User, Settings, Lock, LogOut, Download, FileText, Users, UserPlus } from 'lucide-react';
-import HeaderImg from '../assets/login-header.png';
+import { User, Settings, Lock, LogOut, Download, FileText, Users, UserPlus, Sparkles } from 'lucide-react';
 import { ProfileMenuItem } from '../components/profile/ProfileMenuItem';
 import { UserDataModal } from '../components/profile/UserDataModal';
 import { SettingsModal } from '../components/profile/SettingsModal';
 import { PrivacyModal } from '../components/profile/PrivacyModal';
 import { InviteCaregiverModal } from '../components/profile/InviteCaregiverModal';
 import { InstallPwaModal } from '../components/profile/InstallPwaModal';
-import { UserHeader } from '../components/profile/UserHeader';
 import { CareTeamHeader } from '../components/profile/CareTeamHeader';
 import { CaregiversList } from '../components/profile/CaregiversList';
 import { EditPatientModal } from '../components/profile/EditPatientModal';
@@ -35,22 +33,46 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [billingEnabled, setBillingEnabled] = useState(false);
   const [billingPlan, setBillingPlan] = useState<'FREE' | 'FAMILY' | 'LEGACY' | null>(null);
+  const [billingPrice, setBillingPrice] = useState<number>(19.9);
+  const [storageUsedBytes, setStorageUsedBytes] = useState<number>(0);
+  const [storageLimitBytes, setStorageLimitBytes] = useState<number>(104857600);
+
   useEffect(() => {
     if (import.meta.env.VITE_BILLING_ENABLED !== 'true') return;
     let current = true;
-    api.get('/api/billing/status').then(status => {
-      if (current) {
-        setBillingEnabled(status.enabled);
-        setBillingPlan(status.enabled ? status.plan : null);
-      }
-    }).catch(() => {});
-    return () => { current = false; };
+    api
+      .get('/api/billing/status')
+      .then((status) => {
+        if (current) {
+          setBillingEnabled(status.enabled);
+          setBillingPlan(status.enabled ? status.plan : null);
+          if (typeof status.price === 'number') setBillingPrice(status.price);
+          if (typeof status.storageUsedBytes === 'number') setStorageUsedBytes(status.storageUsedBytes);
+          if (typeof status.storageLimitBytes === 'number') setStorageLimitBytes(status.storageLimitBytes);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
   }, []);
-  const billingLink = billingEnabled ? <ProfileMenuItem icon={<FileText />} title="Plano da família" subtitle="Assinatura e recursos disponíveis" onClick={() => { window.location.href = '/assinatura'; }} /> : null;
+
+  const billingLink = billingEnabled ? (
+    <ProfileMenuItem
+      icon={<FileText />}
+      title="Plano da família"
+      subtitle="Assinatura e recursos disponíveis"
+      onClick={() => {
+        window.location.href = '/assinatura';
+      }}
+    />
+  ) : null;
 
   const handleOpenReport = () => {
     if (billingEnabled && billingPlan === 'FREE') {
-      window.dispatchEvent(new CustomEvent('billing:required', { detail: 'Gerar relatórios PDF faz parte do plano Família.' }));
+      window.dispatchEvent(
+        new CustomEvent('billing:required', { detail: 'Gerar relatórios PDF faz parte do plano Família.' })
+      );
       return;
     }
     setIsReportModalOpen(true);
@@ -58,18 +80,18 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
 
   const handleOpenInvite = () => {
     if (billingEnabled && billingPlan === 'FREE') {
-      window.dispatchEvent(new CustomEvent('billing:required', { detail: 'Compartilhar os cuidados faz parte do plano Família.' }));
+      window.dispatchEvent(
+        new CustomEvent('billing:required', { detail: 'Compartilhar os cuidados faz parte do plano Família.' })
+      );
       return;
     }
     setIsInviteModalOpen(true);
   };
 
-  // Estados para o Modal de Edição de Paciente
   const [isEditPatientModalOpen, setIsEditPatientModalOpen] = useState(false);
   const [newPatientName, setNewPatientName] = useState('');
   const [isSavingPatient, setIsSavingPatient] = useState(false);
 
-  // Estado para o Modal de Confirmação de Ações de Cuidadores (Remover / Cargo)
   const [caregiverActionModal, setCaregiverActionModal] = useState<{
     type: 'REMOVE' | 'TOGGLE_ROLE';
     targetId: string;
@@ -77,7 +99,6 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
     currentRole?: string;
   } | null>(null);
 
-  // Formata telefone se disponível
   const displayPhone = user?.phoneWhats || 'Sem telefone';
 
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
@@ -114,7 +135,6 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
     loadCaregivers();
   }, [loadCaregivers]);
 
-  // Sincronização em tempo real multi-dispositivo para Equipe e Paciente
   useRealtimeSync(['Patient', 'User'], loadCaregivers);
 
   const handleRenamePatient = async () => {
@@ -132,27 +152,41 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
   return (
     <div className="w-full">
       {/* ============================================================ */}
-      {/* 📱 MODO MOBILE HOMOLOGADO (Visível exclusivamente em < md)     */}
+      {/* 📱 MODO MOBILE REDESENHADO — LEVE E AREJADO (< md)           */}
       {/* ============================================================ */}
-      <div className="flex flex-col w-full min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 relative md:hidden animate-in fade-in duration-300">
-        
-        {/* Fundo Decorativo com Imagem e Máscara Escura */}
-        <div className="absolute top-0 left-0 right-0 h-72 rounded-b-[48px] overflow-hidden pointer-events-none z-0 shadow-lg">
-          <img
-            src={HeaderImg}
-            alt="Profile Background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-[2px]" />
-        </div>
+      <div className="flex flex-col w-full min-h-screen bg-[#F4F7FA] dark:bg-slate-950 pb-28 relative md:hidden animate-in fade-in duration-300">
+        <header className="w-full px-6 pt-6 pb-2">
+          <p className="text-[11px] font-bold text-[#175C7A] dark:text-[#CBE6EB] uppercase tracking-widest">
+            Família & Conta
+          </p>
+          <h1 className="text-2xl font-black text-[#04273A] dark:text-white tracking-tight">Perfil</h1>
+        </header>
 
-        <div className="w-full max-w-md mx-auto px-6 pt-10 z-10">
-          {/* Header do Usuário */}
-          <UserHeader user={user} displayPhone={displayPhone} activePatient={activePatient} />
+        <div className="w-full max-w-md mx-auto px-6 pt-3 z-10">
+          <div className="bg-white dark:bg-slate-900 rounded-[28px] p-5 shadow-[0_8px_28px_rgba(4,39,58,0.045)] dark:shadow-none border border-slate-100/80 dark:border-slate-800 flex items-center gap-4 mb-6">
+            <div className="w-15 h-15 rounded-2xl bg-[#04273A] dark:bg-[#CBE6EB] text-white dark:text-[#04273A] flex items-center justify-center font-black text-xl shrink-0">
+              {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg font-extrabold text-[#04273A] dark:text-white truncate">
+                  {user?.name || 'Cuidador'}
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#CBE6EB]/55 dark:bg-slate-800 text-[#04273A] dark:text-[#CBE6EB] text-[10px] font-bold uppercase tracking-wider">
+                  {user?.role === 'ADMIN' ? 'Admin' : 'Cuidador'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{displayPhone}</p>
+              {user?.email && (
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">{user.email}</p>
+              )}
+            </div>
+          </div>
 
-          {/* Opções de Perfil */}
-          <div className="flex flex-col gap-1 w-full mt-4">
-            <h2 className="text-sm font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-2">Quem estamos cuidando</h2>
+          <div className="flex flex-col gap-1 w-full">
+            <h2 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-2">
+              Quem estamos cuidando
+            </h2>
 
             <ActivePatientCard
               activePatient={activePatient}
@@ -166,7 +200,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
             {activePatient && (
               <div className="my-1">
                 <ProfileMenuItem
-                  icon={<FileText className="text-[var(--color-primary)] dark:text-slate-300" />}
+                  icon={<FileText className="text-[#04273A] dark:text-[#CBE6EB]" />}
                   title="Relatório Médico em PDF"
                   subtitle="Histórico de adesão e medicações para a consulta"
                   onClick={handleOpenReport}
@@ -174,21 +208,23 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
               </div>
             )}
 
-            {/* Seção: Equipe de Cuidados */}
-            <CareTeamHeader
-              userRole={user?.role}
-              onAddClick={handleOpenInvite}
-            />
+            <CareTeamHeader userRole={user?.role} onAddClick={handleOpenInvite} />
 
             <CaregiversList
               caregivers={caregivers}
               currentUserId={user?.id}
               currentUserRole={user?.role}
-              onToggleRole={(id, role, name) => setCaregiverActionModal({ type: 'TOGGLE_ROLE', targetId: id, currentRole: role, caregiverName: name })}
-              onRemoveCaregiver={(id, name) => setCaregiverActionModal({ type: 'REMOVE', targetId: id, caregiverName: name })}
+              onToggleRole={(id, role, name) =>
+                setCaregiverActionModal({ type: 'TOGGLE_ROLE', targetId: id, currentRole: role, caregiverName: name })
+              }
+              onRemoveCaregiver={(id, name) =>
+                setCaregiverActionModal({ type: 'REMOVE', targetId: id, caregiverName: name })
+              }
             />
 
-            <h2 className="text-sm font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-6 px-2">Conta</h2>
+            <h2 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-6 px-2">
+              Conta
+            </h2>
 
             {billingLink}
             <ProfileMenuItem
@@ -199,7 +235,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
             />
 
             {!isInstalled && (
-              <div className="mt-4">
+              <div className="mt-2">
                 <ProfileMenuItem
                   icon={<Download />}
                   title="Instalar Aplicativo"
@@ -215,7 +251,9 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
               </div>
             )}
 
-            <h2 className="text-sm font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-4 px-2">Preferências</h2>
+            <h2 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 mt-4 px-2">
+              Preferências
+            </h2>
 
             <ProfileMenuItem
               icon={<Settings />}
@@ -231,7 +269,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
               onClick={() => setIsPrivacyModalOpen(true)}
             />
 
-            <div className="mt-8 mb-4">
+            <div className="mt-6 mb-4">
               <ProfileMenuItem
                 icon={<LogOut />}
                 title="Sair da Conta"
@@ -248,59 +286,53 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
       {/* ============================================================ */}
       {/* 🖥️ MODO DESKTOP & TABLET DEDICADO (Visível a partir de md:)    */}
       {/* ============================================================ */}
-      <div className="hidden md:flex flex-col gap-8 w-full pt-2 animate-in fade-in duration-300">
-        
-        {/* Hero Banner Desktop */}
-        <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-[#0A2540] rounded-3xl p-6 lg:p-8 text-white shadow-xl relative overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border border-slate-800">
-          
+      <div className="hidden md:flex flex-col gap-7 w-full pt-4 animate-in fade-in duration-300">
+        <div className="bg-[#04273A] rounded-[32px] p-7 lg:p-9 text-white shadow-[0_20px_50px_rgba(4,39,58,0.16)] relative overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="relative z-10">
-            <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-2">
-              <Users className="w-4 h-4" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#CBE6EB] text-[11px] font-bold uppercase tracking-wider mb-3">
+              <Users className="w-3.5 h-3.5" />
               <span>Gestão Familiar & Configurações</span>
             </div>
-            
+
             <h1 className="text-2xl lg:text-3xl font-black tracking-tight text-white">
               Equipe de Cuidados & Perfil
             </h1>
-            
-            <p className="text-sm text-slate-300 mt-1 max-w-xl">
-              Gerencie os dados de <strong className="text-cyan-300 font-bold">{activePatient?.name || 'seu paciente'}</strong>, convide familiares e personalize notificações e privacidade.
+
+            <p className="text-sm text-slate-300 mt-1.5 max-w-xl">
+              Gerencie os dados de{' '}
+              <strong className="text-[#CBE6EB] font-bold">{activePatient?.name || 'seu paciente'}</strong>, convide familiares e personalize notificações e privacidade.
             </p>
           </div>
 
           <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
             {activePatient && (
               <button
+                type="button"
                 onClick={handleOpenReport}
-                className="flex items-center gap-2.5 px-5 py-3.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm rounded-2xl backdrop-blur-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="flex items-center gap-2 px-5 py-3.5 bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-sm rounded-full backdrop-blur-md active:scale-95 transition-all cursor-pointer"
               >
-                <FileText className="w-4 h-4 text-cyan-400" />
+                <FileText className="w-4 h-4 text-[#CBE6EB]" />
                 <span>Relatório Médico PDF</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={handleOpenInvite}
-              className="flex items-center gap-2.5 px-6 py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-accent)] text-white font-bold text-sm rounded-2xl shadow-lg shadow-[var(--color-primary)]/30 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-6 py-3.5 bg-[#CBE6EB] hover:bg-white text-[#04273A] font-extrabold text-sm rounded-full shadow-lg shadow-black/20 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
             >
-              <UserPlus className="w-5 h-5" />
+              <UserPlus className="w-5 h-5" strokeWidth={2.5} />
               <span>Convidar Familiar</span>
             </button>
           </div>
 
-          {/* Glow decorativo de fundo */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--color-primary)]/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-16 -right-16 w-80 h-80 bg-cyan-400/15 rounded-full blur-3xl pointer-events-none" />
         </div>
 
-        {/* Split Grid Desktop: 2 Colunas (7/12 e 5/12) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Coluna Esquerda: Paciente & Equipe de Cuidados (7 / 12 colunas) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           <div className="lg:col-span-7 flex flex-col gap-6">
-            
-            {/* Card Quem Estamos Cuidando */}
-            <div className="bg-white dark:bg-slate-800 p-6 lg:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+            <div className="bg-white dark:bg-slate-900 p-6 lg:p-7 rounded-[28px] shadow-[0_8px_30px_rgba(4,39,58,0.04)] dark:shadow-none border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                   Quem estamos cuidando
                 </span>
@@ -316,46 +348,93 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
               />
             </div>
 
-            {/* Card Equipe de Cuidados */}
-            <div className="bg-white dark:bg-slate-800 p-6 lg:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
-              <CareTeamHeader
-                userRole={user?.role}
-                onAddClick={handleOpenInvite}
-              />
+            <div className="bg-white dark:bg-slate-900 p-6 lg:p-7 rounded-[28px] shadow-[0_8px_30px_rgba(4,39,58,0.04)] dark:shadow-none border border-slate-100 dark:border-slate-800">
+              <CareTeamHeader userRole={user?.role} onAddClick={handleOpenInvite} />
 
               <div className="mt-4">
                 <CaregiversList
                   caregivers={caregivers}
                   currentUserId={user?.id}
                   currentUserRole={user?.role}
-                  onToggleRole={(id, role, name) => setCaregiverActionModal({ type: 'TOGGLE_ROLE', targetId: id, currentRole: role, caregiverName: name })}
-                  onRemoveCaregiver={(id, name) => setCaregiverActionModal({ type: 'REMOVE', targetId: id, caregiverName: name })}
+                  onToggleRole={(id, role, name) =>
+                    setCaregiverActionModal({ type: 'TOGGLE_ROLE', targetId: id, currentRole: role, caregiverName: name })
+                  }
+                  onRemoveCaregiver={(id, name) =>
+                    setCaregiverActionModal({ type: 'REMOVE', targetId: id, caregiverName: name })
+                  }
                 />
               </div>
             </div>
-
           </div>
 
-          {/* Coluna Direita: Meu Perfil, Configurações & Segurança (5 / 12 colunas) */}
           <div className="lg:col-span-5 flex flex-col gap-6">
-            
-            {/* Meu Perfil Resumo */}
-            <div className="bg-white dark:bg-slate-800 p-6 lg:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+            {billingEnabled && (
+              <div className="bg-white dark:bg-slate-900 p-6 lg:p-7 rounded-[28px] border-2 border-[#04273A] dark:border-[#CBE6EB] shadow-[0_14px_38px_rgba(4,39,58,0.08)] dark:shadow-none space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CBE6EB] text-[#04273A] text-[10px] font-black uppercase tracking-wider">
+                    <Sparkles className="w-3 h-3" />
+                    {billingPlan === 'FAMILY' ? 'Plano Família Ativo' : 'Plano Gratuito'}
+                  </span>
+                  <span className="text-sm font-black text-[#04273A] dark:text-white">
+                    {billingPlan === 'FAMILY'
+                      ? `${billingPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês`
+                      : 'R$ 0'}
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {billingPlan === 'FAMILY'
+                    ? 'Cuidadores convidados, histórico completo, relatórios PDF e cofre de 100 MB liberados.'
+                    : 'Faça upgrade para convidar familiares, gerar relatórios em PDF e usar o cofre de documentos.'}
+                </p>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-[#04273A] dark:text-slate-200">
+                    <span>Armazenamento</span>
+                    <span>
+                      {(storageUsedBytes / 1024 / 1024).toFixed(1)} MB de {Math.round(storageLimitBytes / 1024 / 1024)} MB
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-[#F4F7FA] dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#04273A] dark:bg-[#CBE6EB] transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.round((storageUsedBytes / Math.max(1, storageLimitBytes)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.location.href = '/assinatura';
+                  }}
+                  className="w-full py-3 rounded-full bg-[#04273A] dark:bg-[#CBE6EB] hover:bg-[#175C7A] dark:hover:bg-white text-white dark:text-[#04273A] font-extrabold text-xs transition-all cursor-pointer"
+                >
+                  {billingPlan === 'FAMILY' ? 'Gerenciar Assinatura' : 'Conhecer Plano Família'}
+                </button>
+              </div>
+            )}
+
+            <div className="bg-white dark:bg-slate-900 p-6 lg:p-7 rounded-[28px] shadow-[0_8px_30px_rgba(4,39,58,0.04)] dark:shadow-none border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                   Minha Conta
                 </span>
-                <span className="px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/40 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-3 py-0.5 bg-[#CBE6EB]/55 dark:bg-slate-800 text-[#04273A] dark:text-[#CBE6EB] rounded-full text-[10px] font-bold uppercase tracking-wider">
                   {user?.role === 'ADMIN' ? 'Administrador' : 'Cuidador'}
                 </span>
               </div>
 
               <div className="flex items-center gap-4 mb-5">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-slate-700 to-slate-900 text-white flex items-center justify-center font-black text-xl shadow-md">
+                <div className="w-14 h-14 rounded-2xl bg-[#04273A] dark:bg-[#CBE6EB] text-white dark:text-[#04273A] flex items-center justify-center font-black text-xl shadow-sm">
                   {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-slate-900 dark:text-white text-base truncate">{user?.name || 'Cuidador'}</h3>
+                  <h3 className="font-extrabold text-[#04273A] dark:text-white text-base truncate">
+                    {user?.name || 'Cuidador'}
+                  </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{displayPhone}</p>
                   {user?.email && <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{user.email}</p>}
                 </div>
@@ -370,8 +449,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
               />
             </div>
 
-            {/* Preferências & Sistema */}
-            <div className="bg-white dark:bg-slate-800 p-6 lg:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-xs flex flex-col gap-2">
+            <div className="bg-white dark:bg-slate-900 p-6 lg:p-7 rounded-[28px] shadow-[0_8px_30px_rgba(4,39,58,0.04)] dark:shadow-none border border-slate-100 dark:border-slate-800 flex flex-col gap-2">
               <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
                 Preferências do Sistema
               </span>
@@ -383,7 +461,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 showBadge={needRefresh}
                 onClick={() => setIsSettingsModalOpen(true)}
               />
-              
+
               <ProfileMenuItem
                 icon={<Lock />}
                 title="Privacidade & Segurança"
@@ -408,7 +486,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 </div>
               )}
 
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60">
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <ProfileMenuItem
                   icon={<LogOut />}
                   title="Sair da Conta"
@@ -419,23 +497,13 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 />
               </div>
             </div>
-
           </div>
-
         </div>
-
       </div>
 
-      {/* Modais Renderizados Condicionalmente */}
-      {isUserDataModalOpen && (
-        <UserDataModal onClose={() => setIsUserDataModalOpen(false)} />
-      )}
-      {isSettingsModalOpen && (
-        <SettingsModal onClose={() => setIsSettingsModalOpen(false)} />
-      )}
-      {isPrivacyModalOpen && (
-        <PrivacyModal onClose={() => setIsPrivacyModalOpen(false)} />
-      )}
+      {isUserDataModalOpen && <UserDataModal onClose={() => setIsUserDataModalOpen(false)} />}
+      {isSettingsModalOpen && <SettingsModal onClose={() => setIsSettingsModalOpen(false)} />}
+      {isPrivacyModalOpen && <PrivacyModal onClose={() => setIsPrivacyModalOpen(false)} />}
 
       {isInviteModalOpen && (
         <InviteCaregiverModal
@@ -447,11 +515,8 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
         />
       )}
 
-      {isInstallModalOpen && (
-        <InstallPwaModal onClose={() => setIsInstallModalOpen(false)} />
-      )}
+      {isInstallModalOpen && <InstallPwaModal onClose={() => setIsInstallModalOpen(false)} />}
 
-      {/* Modal de Edição de Paciente */}
       {isEditPatientModalOpen && (
         <EditPatientModal
           onClose={() => setIsEditPatientModalOpen(false)}
@@ -462,7 +527,6 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
         />
       )}
 
-      {/* Modal de Relatório Médico */}
       {isReportModalOpen && activePatient && (
         <MedicalReportModal
           patientId={activePatient.id}
@@ -471,7 +535,6 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
         />
       )}
 
-      {/* Modal de Confirmação de Ações na Equipe de Cuidadores */}
       {caregiverActionModal && (
         <ConfirmCaregiverModal
           type={caregiverActionModal.type}
@@ -484,4 +547,3 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
     </div>
   );
 }
-

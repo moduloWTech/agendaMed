@@ -3,13 +3,53 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-primary: #04273A; /* Azul escuro premium */
-  --color-secondary: #CBE6EB; /* Azul claro / ciano pálido para fundos e pílulas */
-  --color-accent: #175C7A;
-  --color-success: #059669; /* Verde mais elegante */
-  --color-alert: #E11D48;
+  --color-primary: #04273A; /* Azul marinho profundo */
+  --color-secondary: #CBE6EB; /* Azul gelo suave para pílulas e micro-ações */
+  --color-accent: #175C7A; /* Petróleo intermediário */
+  --color-success: #059669; /* Verde clínico elegante */
+  --color-alert: #E11D48; /* Alerta suave e nítido */
+  --color-canvas: #F4F7FA; /* Fundo arejado claro */
+}
+
+@keyframes floatUp {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-7px);
+    opacity: 1;
+  }
+}
+
+@keyframes subtlePulseGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+}
+
+.animate-float-up {
+  animation: floatUp 1.9s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: subtlePulseGlow 4.5s ease-in-out infinite;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 body {
-  @apply bg-[#F4F7FA] dark:bg-slate-900 text-gray-900 dark:text-slate-100 font-sans antialiased transition-colors duration-300;
+  @apply bg-[#F4F7FA] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-300;
 }

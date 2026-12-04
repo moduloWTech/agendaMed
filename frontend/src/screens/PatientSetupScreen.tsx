@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HeartHandshake } from 'lucide-react';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../contexts/AuthContext';
@@ -34,45 +35,65 @@ export function PatientSetupScreen() {
   };
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-gray-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 animate-in fade-in zoom-in-95">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
+    <div className="fixed inset-0 w-full h-full bg-[#F4F7FA] dark:bg-slate-950 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[32px] shadow-[0_20px_60px_rgba(4,39,58,0.08)] dark:shadow-black/40 border border-slate-100 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in-95 duration-400">
+        {/* Warm Editorial Photo Header */}
+        <div className="relative h-36 w-full overflow-hidden">
+          <img
+            src="/images/onboarding-care-family.jpg"
+            alt=""
+            aria-hidden="true"
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#04273A]/85 via-[#04273A]/35 to-transparent" />
+          <div className="absolute bottom-4 left-6 flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-[#CBE6EB]">
+              <HeartHandshake className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#CBE6EB] block">
+                Primeiro passo
+              </span>
+              <h2 className="text-xl font-black text-white tracking-tight leading-tight">
+                Configuração Inicial
+              </h2>
+            </div>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Configuração Inicial</h2>
-          <p className="text-gray-500 mt-2">Para começarmos, qual é o nome da primeira pessoa que receberá os cuidados da sua família?</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input
-            label="Nome do Paciente"
-            type="text"
-            placeholder="Ex: Dona Maria"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
+        <div className="p-7">
+          <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-6">
+            Para começarmos, qual é o nome da primeira pessoa que receberá os cuidados da sua família?
+          </p>
 
-          <Input
-            label="Data de Nascimento (Opcional)"
-            type="date"
-            value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-          />
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Input
+              label="Nome do Paciente"
+              type="text"
+              placeholder="Ex: Dona Maria"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
 
-          {error && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm font-medium border border-red-100">
-              {error}
-            </div>
-          )}
+            <Input
+              label="Data de Nascimento (Opcional)"
+              type="date"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+            />
 
-          <Button type="submit" variant="primary" fullWidth disabled={isLoading} className="mt-2 py-3.5">
-            {isLoading ? 'Salvando...' : 'Começar a usar'}
-          </Button>
-        </form>
+            {error && (
+              <div className="bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 p-3.5 rounded-2xl text-sm font-medium border border-rose-100 dark:border-rose-900/50">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" variant="primary" fullWidth disabled={isLoading} className="mt-2 py-3.5 rounded-full">
+              {isLoading ? 'Salvando...' : 'Começar a usar'}
+            </Button>
+          </form>
+        </div>
       </div>
     </div>
   );

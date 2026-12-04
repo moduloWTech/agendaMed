@@ -10,73 +10,56 @@ interface BottomNavProps {
 export function BottomNav({ currentTab = 'agenda', onChangeTab, vaultLocked = false }: BottomNavProps) {
   const { needRefresh } = usePwaUpdate();
 
+  const items = [
+    { id: 'agenda', label: 'Agenda', icon: CalendarHeart, locked: false, hasBadge: false },
+    { id: 'consultas', label: 'Consultas', icon: Stethoscope, locked: false, hasBadge: false },
+    { id: 'cofre', label: 'Prontuário', icon: FolderHeart, locked: vaultLocked, hasBadge: false },
+    { id: 'perfil', label: 'Perfil', icon: User, locked: false, hasBadge: needRefresh },
+  ] as const;
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 w-full bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 shadow-[0_-4px_10px_rgba(0,0,0,0.02)] z-40 pb-safe">
-      <nav className="flex justify-between items-center max-w-md mx-auto px-6 h-20">
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[370px] z-40 pb-safe pointer-events-none">
+      <nav
+        aria-label="Navegação principal"
+        className="pointer-events-auto flex items-center justify-between bg-[#04273A]/95 dark:bg-slate-900/95 backdrop-blur-xl px-2.5 py-2 rounded-full shadow-[0_16px_40px_rgba(4,39,58,0.34)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] border border-white/10 dark:border-slate-700/80"
+      >
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isActive = !item.locked && currentTab === item.id;
 
-        <button 
-          onClick={() => onChangeTab?.('agenda')}
-          className="flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-1 group w-20"
-        >
-          <CalendarHeart
-            className={`w-7 h-7 transition-colors ${currentTab === 'agenda' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-400'}`}
-            strokeWidth={currentTab === 'agenda' ? 2.5 : 2}
-          />
-          <span className={`text-[11px] font-semibold mt-1 transition-colors ${currentTab === 'agenda' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500'}`}>
-            Agenda
-          </span>
-        </button>
-
-        <button 
-          onClick={() => onChangeTab?.('consultas')}
-          className="flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-1 group w-20"
-        >
-          <Stethoscope
-            className={`w-7 h-7 transition-colors ${currentTab === 'consultas' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-400'}`}
-            strokeWidth={currentTab === 'consultas' ? 2.5 : 2}
-          />
-          <span className={`text-[11px] font-semibold mt-1 transition-colors ${currentTab === 'consultas' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500'}`}>
-            Consultas
-          </span>
-        </button>
-
-        <button 
-          onClick={() => onChangeTab?.('cofre')}
-          aria-disabled={vaultLocked || undefined}
-          className={`flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-1 group w-20 ${vaultLocked ? 'opacity-45' : ''}`}
-        >
-          <div className="relative">
-            <FolderHeart
-              className={`w-7 h-7 transition-colors ${!vaultLocked && currentTab === 'cofre' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-400'}`}
-              strokeWidth={!vaultLocked && currentTab === 'cofre' ? 2.5 : 2}
-            />
-            {vaultLocked && (
-              <Lock className="w-3 h-3 text-gray-500 dark:text-slate-400 absolute -top-1 -right-1.5" />
-            )}
-          </div>
-          <span className={`text-[11px] font-semibold mt-1 transition-colors ${!vaultLocked && currentTab === 'cofre' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500'}`}>
-            Prontuário
-          </span>
-        </button>
-
-        <button 
-          onClick={() => onChangeTab?.('perfil')}
-          className="flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-1 group w-20 relative"
-        >
-          <div className="relative">
-            <User
-              className={`w-7 h-7 transition-colors ${currentTab === 'perfil' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-400'}`}
-              strokeWidth={currentTab === 'perfil' ? 2.5 : 2}
-            />
-            {needRefresh && (
-              <div className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-slate-900 shadow-sm" />
-            )}
-          </div>
-          <span className={`text-[11px] font-semibold mt-1 transition-colors ${currentTab === 'perfil' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500'}`}>
-            Perfil
-          </span>
-        </button>
-
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onChangeTab?.(item.id)}
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
+              aria-disabled={item.locked || undefined}
+              className={`relative flex items-center justify-center gap-2 h-12 rounded-full transition-all duration-300 cursor-pointer ${
+                item.locked
+                  ? 'w-12 bg-white/5 text-slate-400/50 opacity-55'
+                  : isActive
+                    ? 'bg-[#CBE6EB] text-[#04273A] px-4 shadow-md shadow-cyan-400/15'
+                    : 'w-12 bg-white/8 hover:bg-white/15 text-slate-200/85'
+              }`}
+            >
+              <div className="relative flex items-center justify-center">
+                <Icon className="w-5 h-5 shrink-0" strokeWidth={isActive ? 2.4 : 2} />
+                {item.locked && (
+                  <Lock className="w-3 h-3 text-slate-300 absolute -top-1.5 -right-2" />
+                )}
+                {item.hasBadge && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-[#04273A]" />
+                )}
+              </div>
+              {isActive && (
+                <span className="text-xs font-extrabold tracking-tight whitespace-nowrap animate-in fade-in duration-200">
+                  {item.label}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

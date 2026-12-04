@@ -19,11 +19,18 @@ export interface Medication {
   photoUrl?: string;
 }
 
-interface MedicationListProps {
-  selectedDate: Date;
+export interface DailyScheduleStats {
+  total: number;
+  completed: number;
+  nextTime: string | null;
 }
 
-export function MedicationList({ selectedDate }: MedicationListProps) {
+interface MedicationListProps {
+  selectedDate: Date;
+  onStatsChange?: (stats: DailyScheduleStats) => void;
+}
+
+export function MedicationList({ selectedDate, onStatsChange }: MedicationListProps) {
   const { activePatient } = useAuth();
   const [medications, setMedications] = useState<Medication[]>([]);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
@@ -121,6 +128,18 @@ export function MedicationList({ selectedDate }: MedicationListProps) {
 
     return schedule.sort((a, b) => a.time.localeCompare(b.time));
   }, [medications, selectedDate, selectedDateStr, completedIds]);
+
+  useEffect(() => {
+    if (!onStatsChange) return;
+    const total = generatedSchedule.length;
+    const completed = generatedSchedule.filter((m) => m.status === 'completed').length;
+    const nextPending = generatedSchedule.find((m) => m.status !== 'completed');
+    onStatsChange({
+      total,
+      completed,
+      nextTime: nextPending ? nextPending.time : null,
+    });
+  }, [generatedSchedule, onStatsChange]);
 
   const handleCheck = async (medicationId: string, time: string, uniqueId: string) => {
     if (!activePatient) return;

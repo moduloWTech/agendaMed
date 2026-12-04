@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Clock, CheckCircle2, X, FileText } from 'lucide-react';
+import { Clock, Check, X, FileText } from 'lucide-react';
 import { RecommendationsModal } from './RecommendationsModal';
 
 interface MedicationCardProps {
@@ -15,7 +15,17 @@ interface MedicationCardProps {
   onCardClick?: () => void;
 }
 
-export function MedicationCard({ time, name, dosage, instructions, frequency, photoUrl, status, onCheck, onCardClick }: MedicationCardProps) {
+export function MedicationCard({
+  time,
+  name,
+  dosage,
+  instructions,
+  frequency,
+  photoUrl,
+  status,
+  onCheck,
+  onCardClick,
+}: MedicationCardProps) {
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
   const isCompleted = status === 'completed';
@@ -37,51 +47,67 @@ export function MedicationCard({ time, name, dosage, instructions, frequency, ph
 
   return (
     <>
-      <div className="flex gap-4 items-start relative w-full mb-6">
-
+      <div className="flex gap-3.5 items-stretch relative w-full mb-4">
         {/* Linha do Tempo Visual */}
-        <div className="flex flex-col items-center mt-1">
-          <div className={`
-            flex items-center justify-center rounded-full w-14 h-14 font-bold text-lg shadow-sm border-2
-            ${isCompleted ? 'bg-[var(--color-success)] text-white border-[var(--color-success)]'
-              : isLate ? 'bg-red-50 dark:bg-red-900/30 text-[var(--color-alert)] border-red-200 dark:border-red-800/50'
-                : 'bg-blue-50 dark:bg-blue-900/30 text-[var(--color-primary)] dark:text-blue-400 border-blue-100 dark:border-blue-800/50'}
-          `}>
+        <div className="flex flex-col items-center pt-1 shrink-0">
+          <div
+            className={`flex items-center justify-center rounded-2xl w-14 h-12 font-extrabold text-sm tracking-tight transition-colors ${
+              isCompleted
+                ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25'
+                : isLate
+                  ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
+                  : 'bg-[#CBE6EB]/55 dark:bg-slate-800 text-[#04273A] dark:text-[#CBE6EB]'
+            }`}
+          >
             {time}
           </div>
-          <div className="w-0.5 h-full bg-gray-200 dark:bg-slate-700 mt-2 absolute top-14 bottom-[-24px] left-7 -translate-x-1/2 -z-10 rounded-full"></div>
+          <div className="w-[2px] flex-1 bg-slate-200/80 dark:bg-slate-800 my-1.5 rounded-full" />
         </div>
 
-        {/* Card do Medicamento */}
-        <div 
+        {/* Card do Medicamento — Superfície limpa sem bordas pesadas */}
+        <div
           onClick={onCardClick}
-          className={`
-          flex-1 bg-white dark:bg-slate-800 p-5 rounded-[32px] flex items-center justify-between shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300
-          ${onCardClick ? 'cursor-pointer hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]' : ''}
-          ${isCompleted ? 'opacity-60' : isLate ? 'border border-red-100 dark:border-red-900/50 shadow-[0_8px_30px_rgba(225,29,72,0.1)]' : 'border border-transparent dark:border-slate-700'}
-        `}>
-          <div className="flex gap-3 sm:gap-4 items-center">
+          className={`flex-1 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-[26px] flex items-center justify-between gap-3 shadow-[0_8px_28px_rgba(4,39,58,0.045)] dark:shadow-none transition-all duration-300 ${
+            onCardClick ? 'cursor-pointer hover:shadow-[0_12px_32px_rgba(4,39,58,0.08)]' : ''
+          } ${
+            isCompleted
+              ? 'opacity-65'
+              : isLate
+                ? 'ring-1 ring-rose-200 dark:ring-rose-900/60'
+                : 'border border-slate-100/80 dark:border-slate-800'
+          }`}
+        >
+          <div className="flex gap-3 sm:gap-3.5 items-center min-w-0">
             {photoUrl && (
-              <div 
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-[20px] overflow-hidden flex-shrink-0 cursor-pointer shadow-sm border border-gray-100 dark:border-slate-700 hover:opacity-90 transition-opacity"
+              <div
+                className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl overflow-hidden shrink-0 cursor-pointer bg-slate-100 dark:bg-slate-800 hover:opacity-90 transition-opacity"
                 onClick={handlePhotoClick}
               >
                 <img src={photoUrl} alt={name} className="w-full h-full object-cover" />
               </div>
             )}
-            <div>
-              <h3 className={`text-[19px] sm:text-xl font-bold flex items-center flex-wrap gap-2 ${isCompleted ? 'text-gray-400 dark:text-slate-500 line-through' : 'text-[var(--color-primary)] dark:text-slate-100'}`}>
-                {name}
+
+            <div className="min-w-0">
+              <div className="flex items-center flex-wrap gap-2">
+                <h3
+                  className={`text-base sm:text-lg font-extrabold tracking-tight leading-snug ${
+                    isCompleted
+                      ? 'text-slate-400 dark:text-slate-500 line-through'
+                      : 'text-[#04273A] dark:text-white'
+                  }`}
+                >
+                  {name}
+                </h3>
                 {dosage && (
-                  <span className="text-[11px] sm:text-xs font-bold bg-[var(--color-secondary)]/20 dark:bg-slate-700 text-[var(--color-primary)] dark:text-slate-200 px-2 py-1 rounded-full whitespace-nowrap line-through-none">
+                  <span className="text-[11px] font-bold bg-[#F4F7FA] dark:bg-slate-800 text-[#175C7A] dark:text-[#CBE6EB] px-2.5 py-0.5 rounded-full whitespace-nowrap">
                     {dosage}
                   </span>
                 )}
-              </h3>
-              
+              </div>
+
               <div className="flex items-center gap-2 mt-1 flex-wrap">
                 {frequency && (
-                  <span className="text-[13px] sm:text-sm text-gray-500 dark:text-slate-400 font-medium">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                     {formatFrequency(frequency)}
                   </span>
                 )}
@@ -92,66 +118,65 @@ export function MedicationCard({ time, name, dosage, instructions, frequency, ph
                       e.stopPropagation();
                       setIsRecommendationsOpen(true);
                     }}
-                    className="inline-flex items-center gap-1 text-[12px] sm:text-[13px] font-semibold text-[var(--color-primary)] dark:text-blue-400 hover:underline bg-[var(--color-primary)]/5 dark:bg-slate-700/60 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#175C7A] dark:text-[#CBE6EB] bg-[#CBE6EB]/35 dark:bg-slate-800 hover:bg-[#CBE6EB]/60 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer"
                   >
-                    <FileText className="w-3.5 h-3.5" />
+                    <FileText className="w-3 h-3" />
                     Recomendações
                   </button>
                 )}
               </div>
 
               {isLate && (
-                <p className="text-[var(--color-alert)] text-sm font-bold flex items-center gap-1 mt-1.5">
-                  <Clock className="w-4 h-4" /> Atrasado
+                <p className="text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1 mt-1.5">
+                  <Clock className="w-3.5 h-3.5" /> Atrasado
                 </p>
               )}
             </div>
           </div>
 
-          {/* Botão de Check Grande (Estilo Premium) */}
-          {!isCompleted && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onCheck?.(); }}
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-[20px] sm:rounded-[22px] flex items-center justify-center bg-[var(--color-primary)] text-white hover:bg-[var(--color-accent)] active:scale-95 transition-all duration-300 shadow-xl shadow-[var(--color-primary)]/20 flex-shrink-0 ml-2 sm:ml-3"
-              aria-label="Confirmar medicação"
-            >
-              <CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.5} />
-            </button>
-          )}
-
-          {isCompleted && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onCheck?.(); }}
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-[20px] sm:rounded-[22px] flex items-center justify-center bg-[var(--color-secondary)]/50 text-[var(--color-primary)] hover:bg-[var(--color-secondary)] active:scale-95 transition-all duration-300 flex-shrink-0 ml-2 sm:ml-3"
-              aria-label="Desfazer medicação"
-            >
-              <CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.5} />
-            </button>
-          )}
+          {/* Botão Circular de Check (Acento cirúrgico #04273A / #CBE6EB) */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCheck?.();
+            }}
+            aria-label={isCompleted ? 'Desfazer medicação' : 'Confirmar medicação'}
+            className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 active:scale-95 transition-all duration-300 cursor-pointer ${
+              isCompleted
+                ? 'bg-[#CBE6EB] dark:bg-emerald-500/20 text-[#04273A] dark:text-emerald-300 hover:bg-[#b8dce3]'
+                : 'bg-[#04273A] dark:bg-[#CBE6EB] text-white dark:text-[#04273A] hover:bg-[#175C7A] dark:hover:bg-white shadow-md shadow-[#04273A]/20'
+            }`}
+          >
+            <Check className="w-5 h-5" strokeWidth={2.8} />
+          </button>
         </div>
       </div>
 
       {/* Modal Fullscreen da Imagem */}
-      {isPhotoOpen && photoUrl && createPortal(
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm animate-in fade-in duration-300"
-          onClick={() => setIsPhotoOpen(false)}
-        >
-          <button 
-            className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+      {isPhotoOpen &&
+        photoUrl &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm animate-in fade-in duration-300"
             onClick={() => setIsPhotoOpen(false)}
           >
-            <X className="w-6 h-6" />
-          </button>
-          <img 
-            src={photoUrl} 
-            alt={name} 
-            className="w-full max-w-lg max-h-[85vh] object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300"
-            onClick={(e) => e.stopPropagation()} 
-          />
-        </div>,
-        document.body
-      )}
+            <button
+              type="button"
+              className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors cursor-pointer"
+              onClick={() => setIsPhotoOpen(false)}
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={photoUrl}
+              alt={name}
+              className="w-full max-w-lg max-h-[85vh] object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>,
+          document.body
+        )}
 
       {/* Modal de Recomendações */}
       <RecommendationsModal

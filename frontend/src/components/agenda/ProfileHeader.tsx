@@ -1,29 +1,57 @@
+import { Sun, Moon, Plus } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 
-import { MessageCircle } from 'lucide-react';
-import ProfileImg from '../../assets/login-header.png';
+interface ProfileHeaderProps {
+  onAddMedication?: () => void;
+}
 
-export function ProfileHeader() {
+export function ProfileHeader({ onAddMedication }: ProfileHeaderProps) {
+  const { user, activePatient, updateUserPreferences } = useAuth();
+  const firstName = user?.name?.split(' ')[0] || 'Cuidador';
+
+  const toggleDarkMode = () => {
+    updateUserPreferences({ darkMode: !user?.darkMode });
+  };
+
   return (
-    <div className="w-full relative h-[45vh] flex flex-col justify-end pb-12 pt-8 px-5 overflow-hidden z-0">
-      
-      {/* Imagem de Fundo */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none -z-10">
-        <img 
-          src={ProfileImg} 
-          alt="Família e Saúde" 
-          className="w-full h-full object-cover object-center opacity-95"
-        />
-        {/* Gradiente escuro sutil para garantir transição suave */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[var(--color-primary)]/70"></div>
+    <header className="w-full px-6 pt-6 pb-2 flex items-center justify-between gap-3">
+      {/* Avatar + Saudação Leve (estilo airy SmileMate) */}
+      <div className="flex items-center gap-3.5 min-w-0">
+        <div className="w-12 h-12 rounded-2xl bg-[#04273A] dark:bg-[#CBE6EB] text-white dark:text-[#04273A] flex items-center justify-center font-black text-lg shadow-sm shrink-0">
+          {firstName.charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-lg font-extrabold text-[#04273A] dark:text-white tracking-tight leading-tight truncate">
+            Olá, {firstName}
+          </h1>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            Cuidando de <span className="font-bold text-[#175C7A] dark:text-[#CBE6EB]">{activePatient?.name || 'sua família'}</span>
+          </p>
+        </div>
       </div>
 
-      {/* Painel Vitral 1: Ações Rápidas (Apenas Mensagem) */}
-      <div className="w-full flex items-center justify-end mb-4 pr-2">
-        <button className="w-14 h-14 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md flex items-center justify-center text-[var(--color-primary)] dark:text-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.1)] hover:scale-105 active:scale-95 transition-transform border border-white/50 dark:border-slate-700/50">
-          <MessageCircle className="w-6 h-6" />
+      {/* Botões Quadrados/Arredondados Limpos à Direita */}
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={toggleDarkMode}
+          aria-label="Alternar tema de cores"
+          className="w-11 h-11 rounded-2xl bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-200 shadow-[0_4px_16px_rgba(4,39,58,0.06)] dark:shadow-none border border-slate-100 dark:border-slate-800 flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+        >
+          {user?.darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
         </button>
-      </div>
 
-    </div>
+        {onAddMedication && (
+          <button
+            type="button"
+            onClick={onAddMedication}
+            aria-label="Adicionar medicamento"
+            className="w-11 h-11 rounded-2xl bg-[#CBE6EB] dark:bg-slate-800 text-[#04273A] dark:text-[#CBE6EB] shadow-[0_4px_16px_rgba(4,39,58,0.06)] flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+          >
+            <Plus className="w-5 h-5" strokeWidth={2.5} />
+          </button>
+        )}
+      </div>
+    </header>
   );
 }
