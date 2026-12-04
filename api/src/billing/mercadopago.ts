@@ -39,8 +39,8 @@ export class MercadoPago {
   cancel(id: string) { return this.request<Subscription>(`/preapproval/${encodeURIComponent(id)}`, 'PUT', { status: 'cancelled' }); }
   async invoices(subscriptionId?: string, paymentId?: string) {
     const invoices: Invoice[] = [];
-    for (let offset = 0; offset < 10000; offset += 100) {
-      const params = new URLSearchParams({ limit: '100', offset: String(offset), ...(subscriptionId ? { preapproval_id: subscriptionId } : {}), ...(paymentId ? { payment_id: paymentId } : {}) });
+    for (let offset = 0; offset < 10000; offset += 10) {
+      const params = new URLSearchParams({ limit: '10', offset: String(offset), ...(subscriptionId ? { preapproval_id: subscriptionId } : {}), ...(paymentId ? { payment_id: paymentId } : {}) });
       const result = await this.request<{ results: Invoice[]; paging: { total: number } }>(`/authorized_payments/search?${params}`);
       invoices.push(...result.results);
       if (invoices.length >= result.paging.total) return invoices;
