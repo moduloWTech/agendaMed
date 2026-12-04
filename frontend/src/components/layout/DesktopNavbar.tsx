@@ -1,12 +1,13 @@
-import { CalendarHeart, FolderHeart, User, Stethoscope, Sun, Moon, LogOut, Heart, CheckCircle } from 'lucide-react';
+import { CalendarHeart, FolderHeart, User, Stethoscope, Sun, Moon, LogOut, Heart, CheckCircle, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface DesktopNavbarProps {
   currentTab: 'agenda' | 'consultas' | 'cofre' | 'perfil';
   onChangeTab?: (tab: 'agenda' | 'consultas' | 'cofre' | 'perfil') => void;
+  vaultLocked?: boolean;
 }
 
-export function DesktopNavbar({ currentTab, onChangeTab }: DesktopNavbarProps) {
+export function DesktopNavbar({ currentTab, onChangeTab, vaultLocked = false }: DesktopNavbarProps) {
   const { user, activePatient, logout, updateUserPreferences } = useAuth();
 
   const navItems = [
@@ -56,18 +57,24 @@ export function DesktopNavbar({ currentTab, onChangeTab }: DesktopNavbarProps) {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
+            const isLocked = item.id === 'cofre' && vaultLocked;
             return (
               <button
                 key={item.id}
                 onClick={() => onChangeTab?.(item.id)}
+                aria-disabled={isLocked || undefined}
+                title={isLocked ? 'Disponível no plano Família' : undefined}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  isActive
-                    ? 'bg-white dark:bg-slate-900 text-[var(--color-primary)] dark:text-cyan-400 shadow-xs scale-100'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
+                  isLocked
+                    ? 'text-slate-400 dark:text-slate-600 opacity-55 cursor-not-allowed'
+                    : isActive
+                      ? 'bg-white dark:bg-slate-900 text-[var(--color-primary)] dark:text-cyan-400 shadow-xs scale-100'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-[var(--color-primary)] dark:text-cyan-400' : 'text-slate-400 dark:text-slate-500'}`} />
+                <Icon className={`w-4 h-4 ${isLocked ? 'text-slate-400 dark:text-slate-600' : isActive ? 'text-[var(--color-primary)] dark:text-cyan-400' : 'text-slate-400 dark:text-slate-500'}`} />
                 <span>{item.label}</span>
+                {isLocked && <Lock className="w-3 h-3 text-slate-400 dark:text-slate-500" />}
               </button>
             );
           })}

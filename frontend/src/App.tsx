@@ -11,11 +11,13 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { AppointmentsScreen } from './screens/AppointmentsScreen';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { useAuth } from './contexts/AuthContext';
+import { api } from './services/api';
 
 export default function App() {
   const { isAuthenticated, activePatient, isLoading, logout, billingRestricted } = useAuth();
   const [activeTab, setActiveTab] = useState<'agenda' | 'consultas' | 'cofre' | 'perfil'>('agenda');
   const [initialSplash, setInitialSplash] = useState(true);
+  const [vaultLocked, setVaultLocked] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -23,6 +25,22 @@ export default function App() {
     }, 1600);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || import.meta.env.VITE_BILLING_ENABLED !== 'true') {
+      setVaultLocked(false);
+      return;
+    }
+    let current = true;
+    api.get('/api/billing/status')
+      .then((status) => {
+        if (current) setVaultLocked(Boolean(status?.enabled && status?.plan === 'FREE'));
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [isAuthenticated]);
 
   if (isLoading || initialSplash) {
     return <SplashScreen />;
@@ -39,13 +57,21 @@ export default function App() {
       return <PatientSetupScreen />;
     }
 
+    const handleChangeTab = (tab: 'agenda' | 'consultas' | 'cofre' | 'perfil') => {
+      if (tab === 'cofre' && vaultLocked) {
+        window.dispatchEvent(new CustomEvent('billing:required', { detail: 'Usar o cofre de documentos faz parte do plano Família.' }));
+        return;
+      }
+      setActiveTab(tab);
+    };
+
     let CurrentScreen = <AgendaScreen />;
     if (activeTab === 'consultas') CurrentScreen = <AppointmentsScreen />;
-    if (activeTab === 'cofre') CurrentScreen = <VaultScreen />;
+    if (activeTab === 'cofre' && !vaultLocked) CurrentScreen = <VaultScreen />;
     if (activeTab === 'perfil') CurrentScreen = <ProfileScreen onLogout={logout} />;
 
     return (
-      <AuthLayout currentTab={activeTab} onChangeTab={setActiveTab}>
+      <AuthLayout currentTab={activeTab} onChangeTab={handleChangeTab} vaultLocked={vaultLocked}>
         {CurrentScreen}
         <BillingBoundary />
       </AuthLayout>

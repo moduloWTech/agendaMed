@@ -1,12 +1,13 @@
-import { CalendarHeart, FolderHeart, User, Stethoscope } from 'lucide-react';
+import { CalendarHeart, FolderHeart, User, Stethoscope, Lock } from 'lucide-react';
 import { usePwaUpdate } from '../../contexts/PwaUpdateContext';
 
 interface BottomNavProps {
   currentTab?: 'agenda' | 'consultas' | 'cofre' | 'perfil';
   onChangeTab?: (tab: 'agenda' | 'consultas' | 'cofre' | 'perfil') => void;
+  vaultLocked?: boolean;
 }
 
-export function BottomNav({ currentTab = 'agenda', onChangeTab }: BottomNavProps) {
+export function BottomNav({ currentTab = 'agenda', onChangeTab, vaultLocked = false }: BottomNavProps) {
   const { needRefresh } = usePwaUpdate();
 
   return (
@@ -41,13 +42,19 @@ export function BottomNav({ currentTab = 'agenda', onChangeTab }: BottomNavProps
 
         <button 
           onClick={() => onChangeTab?.('cofre')}
-          className="flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-1 group w-20"
+          aria-disabled={vaultLocked || undefined}
+          className={`flex flex-col items-center justify-center min-h-[48px] min-w-[48px] gap-1 group w-20 ${vaultLocked ? 'opacity-45' : ''}`}
         >
-          <FolderHeart
-            className={`w-7 h-7 transition-colors ${currentTab === 'cofre' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-400'}`}
-            strokeWidth={currentTab === 'cofre' ? 2.5 : 2}
-          />
-          <span className={`text-[11px] font-semibold mt-1 transition-colors ${currentTab === 'cofre' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500'}`}>
+          <div className="relative">
+            <FolderHeart
+              className={`w-7 h-7 transition-colors ${!vaultLocked && currentTab === 'cofre' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-400'}`}
+              strokeWidth={!vaultLocked && currentTab === 'cofre' ? 2.5 : 2}
+            />
+            {vaultLocked && (
+              <Lock className="w-3 h-3 text-gray-500 dark:text-slate-400 absolute -top-1 -right-1.5" />
+            )}
+          </div>
+          <span className={`text-[11px] font-semibold mt-1 transition-colors ${!vaultLocked && currentTab === 'cofre' ? 'text-[var(--color-primary)] dark:text-slate-200' : 'text-gray-400 dark:text-slate-500'}`}>
             Prontuário
           </span>
         </button>

@@ -6,13 +6,14 @@ interface AuthLayoutProps {
   children: React.ReactNode;
   currentTab?: 'agenda' | 'consultas' | 'cofre' | 'perfil';
   onChangeTab?: (tab: 'agenda' | 'consultas' | 'cofre' | 'perfil') => void;
+  vaultLocked?: boolean;
 }
 
-export function AuthLayout({ children, currentTab = 'agenda', onChangeTab }: AuthLayoutProps) {
+export function AuthLayout({ children, currentTab = 'agenda', onChangeTab, vaultLocked = false }: AuthLayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex flex-col transition-colors">
       {/* Header Superior Dedicado para Desktop/Tablet */}
-      <DesktopNavbar currentTab={currentTab} onChangeTab={onChangeTab} />
+      <DesktopNavbar currentTab={currentTab} onChangeTab={onChangeTab} vaultLocked={vaultLocked} />
 
       {/* Container Principal: max-w-md no Mobile e max-w-7xl no Desktop */}
       <main className="w-full max-w-md md:max-w-7xl mx-auto min-h-screen relative pb-24 md:pb-12 md:px-6 lg:px-8 flex-1">
@@ -21,7 +22,7 @@ export function AuthLayout({ children, currentTab = 'agenda', onChangeTab }: Aut
 
       {/* Barra de Navegação Inferior (Apenas Mobile) */}
       <div className="md:hidden">
-        <BottomNav currentTab={currentTab} onChangeTab={onChangeTab} />
+        <BottomNav currentTab={currentTab} onChangeTab={onChangeTab} vaultLocked={vaultLocked} />
       </div>
     </div>
   );
