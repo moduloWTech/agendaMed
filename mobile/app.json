@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "AgendaMed",
+    "slug": "agendamed",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/app-icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "agendamed",
+    "splash": {
+      "image": "./assets/app-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#04273A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.moduloweb.agendamed"
+    },
+    "android": {
+      "package": "br.com.moduloweb.agendamed",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-icon.png",
+        "backgroundColor": "#04273A"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permitir acesso às fotos para anexar imagens de medicamentos e documentos.",
+          "cameraPermission": "Permitir acesso à câmera para fotografar medicamentos e receitas."
+        }
+      ],
+      "expo-web-browser"
+    ]
+  }
+}
