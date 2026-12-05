@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
+  Image,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
@@ -13,9 +14,23 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Plus, Sun, Moon, Check, ChevronLeft, ChevronRight, CalendarX2, X } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
+import {
+  Plus,
+  Sun,
+  Moon,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CalendarX2,
+  Camera,
+  Image as ImageIcon,
+  Trash2,
+  X,
+} from 'lucide-react-native';
 import { useAuth } from '../contexts/AuthContext';
-import { api } from '../services/api';
+import { api, API_URL } from '../services/api';
+import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 interface Medication {
   id: string;
@@ -27,6 +42,7 @@ interface Medication {
   startTime: string;
   times: string[];
   active: boolean;
+  photoUrl?: string | null;
 }
 
 type MedFrequency = 'daily' | 'sos' | '4h' | '6h' | '8h' | '12h' | 'weekly' | 'monthly' | 'single' | 'manual';
@@ -70,16 +86,22 @@ export function AgendaScreen() {
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
 
-  // Add Medication Modal state
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  // Add / Edit Medication Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingMed, setEditingMed] = useState<Medication | null>(null);
   const [medName, setMedName] = useState('');
   const [medDosage, setMedDosage] = useState('');
   const [medTime, setMedTime] = useState('08:00');
   const [manualTimes, setManualTimes] = useState<string[]>(['08:00', '20:00']);
   const [medFreq, setMedFreq] = useState<MedFrequency>('daily');
   const [medInstructions, setMedInstructions] = useState('');
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<{ uri: string; name: string; type: string } | null>(null);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [errorModal, setErrorModal] = useState('');
 
   const firstName = user?.name?.split(' ')[0] || 'Cuidador';
 
@@ -119,6 +141,65 @@ export function AgendaScreen() {
     setRefreshing(false);
   };
 
+  const openCreateModal = () => {
+    setEditingMed(null);
+    setMedName('');
+    setMedDosage('');
+    setMedTime('08:00');
+    setManualTimes(['08:00', '20:00']);
+    setMedFreq('daily');
+    setMedInstructions('');
+    setPhotoUri(null);
+    setPhotoFile(null);
+    setFormError('');
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (med: Medication) => {
+    setEditingMed(med);
+    setMedName(med.name);
+    setMedDosage(med.dosage);
+    const freq = (FREQUENCY_OPTIONS.some((o) => o.id === med.frequency) ? med.frequency : 'daily') as MedFrequency;
+    setMedFreq(freq);
+    setMedTime(med.startTime && med.startTime !== '--:--' ? med.startTime : '08:00');
+    setManualTimes(med.times?.length ? med.times : ['08:00', '20:00']);
+    setMedInstructions(med.instructions || '');
+    setPhotoUri(med.photoUrl ? (med.photoUrl.startsWith('http') ? med.photoUrl : `${API_URL}${med.photoUrl}`) : null);
+    setPhotoFile(null);
+    setFormError('');
+    setIsModalOpen(true);
+  };
+
+  const pickImage = async (fromCamera: boolean) => {
+    try {
+      const permission = fromCamera
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        setFormError('Permissão negada para acessar câmera/galeria.');
+        return;
+      }
+
+      const result = fromCamera
+        ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+
+      if (!result.canceled && result.assets?.[0]) {
+        const asset = result.assets[0];
+        const filename = asset.fileName || `med_${Date.now()}.jpg`;
+        setPhotoUri(asset.uri);
+        setPhotoFile({
+          uri: asset.uri,
+          name: filename,
+          type: asset.mimeType || 'image/jpeg',
+        });
+      }
+    } catch {
+      setFormError('Não foi possível selecionar a imagem.');
+    }
+  };
+
   const days = useMemo(() => {
     const year = selectedDate.getFullYear();
     const month = selectedDate.getMonth();
@@ -146,11 +227,8 @@ export function AgendaScreen() {
   const schedule = useMemo(() => {
     const items: {
       uniqueId: string;
-      id: string;
+      med: Medication;
       time: string;
-      name: string;
-      dosage: string;
-      frequency: string;
       completed: boolean;
     }[] = [];
 
@@ -167,7 +245,12 @@ export function AgendaScreen() {
           times = ['--:--'];
         } else if (med.frequency === 'manual' && med.times?.length) {
           times = med.times;
-        } else if (med.frequency === 'daily' || med.frequency === 'single' || med.frequency === 'weekly' || med.frequency === 'monthly') {
+        } else if (
+          med.frequency === 'daily' ||
+          med.frequency === 'single' ||
+          med.frequency === 'weekly' ||
+          med.frequency === 'monthly'
+        ) {
           times = [med.startTime];
         } else if (['12h', '8h', '6h', '4h'].includes(med.frequency)) {
           const interval = parseInt(med.frequency.replace('h', ''), 10);
@@ -185,11 +268,8 @@ export function AgendaScreen() {
           const uniqueId = `${med.id}-${selectedDateStr}-${time}`;
           items.push({
             uniqueId,
-            id: med.id,
+            med,
             time,
-            name: med.name,
-            dosage: med.dosage,
-            frequency: med.frequency,
             completed: completedIds.has(uniqueId),
           });
         });
@@ -220,7 +300,6 @@ export function AgendaScreen() {
         time,
       });
     } catch {
-      // Rollback
       setCompletedIds((prev) => {
         const next = new Set(prev);
         if (next.has(uniqueId)) next.delete(uniqueId);
@@ -230,7 +309,7 @@ export function AgendaScreen() {
     }
   };
 
-  const handleCreateMed = async () => {
+  const handleSaveMed = async () => {
     if (!activePatient || !medName.trim()) return;
     setFormError('');
 
@@ -255,24 +334,58 @@ export function AgendaScreen() {
 
     setSaving(true);
     try {
-      await api.post('/api/medications', {
+      let uploadedPhotoUrl = editingMed?.photoUrl ?? null;
+
+      if (photoFile) {
+        const formData = new FormData();
+        formData.append('file', {
+          uri: photoFile.uri,
+          name: photoFile.name,
+          type: photoFile.type,
+        } as any);
+        const uploadRes = await api.upload('/api/upload?purpose=photo', formData);
+        if (uploadRes?.fileUrl) {
+          uploadedPhotoUrl = uploadRes.fileUrl;
+        }
+      }
+
+      const payload = {
         patientId: activePatient.id,
         name: medName.trim(),
         dosage: medDosage.trim() || '1 dose',
         frequency: medFreq,
-        startDate: selectedDateStr,
+        startDate: editingMed ? editingMed.startDate.split('T')[0] : selectedDateStr,
         startTime: startTimePayload,
         times: timesPayload,
         instructions: instructionsPayload,
-      });
-      setIsAddOpen(false);
-      setMedName('');
-      setMedDosage('');
-      setMedInstructions('');
-      setFormError('');
+        photoUrl: uploadedPhotoUrl,
+      };
+
+      if (editingMed) {
+        await api.put(`/api/medications/${editingMed.id}`, payload);
+      } else {
+        await api.post('/api/medications', payload);
+      }
+
+      setIsModalOpen(false);
       await fetchMedications();
     } catch (err: any) {
       setFormError(err?.message || 'Não foi possível salvar o medicamento.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteMed = async () => {
+    if (!editingMed) return;
+    setConfirmDeleteOpen(false);
+    setSaving(true);
+    try {
+      await api.delete(`/api/medications/${editingMed.id}`);
+      setIsModalOpen(false);
+      await fetchMedications();
+    } catch (err: any) {
+      setErrorModal(err?.message || 'Não foi possível excluir o medicamento.');
     } finally {
       setSaving(false);
     }
@@ -299,7 +412,10 @@ export function AgendaScreen() {
             <View>
               <Text style={[styles.hello, { color: theme.text }]}>Olá, {firstName}</Text>
               <Text style={[styles.caringFor, { color: theme.textMuted }]}>
-                Cuidando de <Text style={{ color: theme.accent, fontWeight: '700' }}>{activePatient?.name || 'sua família'}</Text>
+                Cuidando de{' '}
+                <Text style={{ color: theme.accent, fontWeight: '700' }}>
+                  {activePatient?.name || 'sua família'}
+                </Text>
               </Text>
             </View>
           </View>
@@ -314,7 +430,7 @@ export function AgendaScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.squareBtn, { backgroundColor: theme.secondary, borderColor: 'transparent' }]}
-              onPress={() => setIsAddOpen(true)}
+              onPress={openCreateModal}
               accessibilityLabel="Novo medicamento"
             >
               <Plus size={20} color={theme.isDark ? '#FFFFFF' : '#04273A'} strokeWidth={2.6} />
@@ -327,7 +443,10 @@ export function AgendaScreen() {
           <View>
             <Text style={[styles.selectLabel, { color: theme.textSubtle }]}>SELECIONE O DIA</Text>
             <Text style={[styles.monthTitle, { color: theme.text }]}>
-              {capitalizedMonth} <Text style={{ color: theme.textSubtle, fontWeight: '700' }}>{selectedDate.getFullYear()}</Text>
+              {capitalizedMonth}{' '}
+              <Text style={{ color: theme.textSubtle, fontWeight: '700' }}>
+                {selectedDate.getFullYear()}
+              </Text>
             </Text>
           </View>
           <View style={styles.monthArrows}>
@@ -354,11 +473,7 @@ export function AgendaScreen() {
           </View>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.dayStrip}
-        >
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayStrip}>
           {days.map((d, idx) => (
             <TouchableOpacity
               key={idx}
@@ -423,93 +538,120 @@ export function AgendaScreen() {
           </View>
         ) : (
           <View style={styles.medList}>
-            {schedule.map((item) => (
-              <View key={item.uniqueId} style={styles.medRow}>
-                <View
-                  style={[
-                    styles.timeBadge,
-                    {
-                      backgroundColor: item.completed
-                        ? theme.success
-                        : theme.isDark
-                          ? theme.surfaceAlt
-                          : '#E3F2F5',
-                    },
-                  ]}
-                >
+            {schedule.map((item) => {
+              const thumbUrl = item.med.photoUrl
+                ? item.med.photoUrl.startsWith('http')
+                  ? item.med.photoUrl
+                  : `${API_URL}${item.med.photoUrl}`
+                : null;
+
+              return (
+                <View key={item.uniqueId} style={styles.medRow}>
+                  <View
+                    style={[
+                      styles.timeBadge,
+                      {
+                        backgroundColor: item.completed
+                          ? theme.success
+                          : theme.isDark
+                            ? theme.surfaceAlt
+                            : '#E3F2F5',
+                      },
+                    ]}
+                  >
                     <Text
                       style={[
                         styles.timeText,
                         { color: item.completed ? '#FFFFFF' : theme.text },
                       ]}
                     >
-                      {item.frequency === 'sos' ? 'SOS' : item.time}
-                    </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.medCard,
-                    {
-                      backgroundColor: theme.surface,
-                      opacity: item.completed ? 0.65 : 1,
-                    },
-                  ]}
-                >
-                  <View style={styles.medInfo}>
-                    <Text
-                      style={[
-                        styles.medName,
-                        { color: theme.text },
-                        item.completed && styles.medDoneText,
-                      ]}
-                    >
-                      {item.name}
-                    </Text>
-                    <Text style={[styles.medSub, { color: theme.textMuted }]}>
-                      {item.dosage} • {FREQUENCY_LABELS[item.frequency] || item.frequency}
+                      {item.med.frequency === 'sos' ? 'SOS' : item.time}
                     </Text>
                   </View>
 
                   <TouchableOpacity
-                    onPress={() => void handleToggleCheck(item.id, item.time, item.uniqueId)}
+                    activeOpacity={0.8}
+                    onPress={() => openEditModal(item.med)}
                     style={[
-                      styles.checkCircle,
+                      styles.medCard,
                       {
-                        backgroundColor: item.completed
-                          ? '#CBE6EB'
-                          : theme.isDark
-                            ? '#CBE6EB'
-                            : '#04273A',
+                        backgroundColor: theme.surface,
+                        opacity: item.completed ? 0.65 : 1,
                       },
                     ]}
-                    accessibilityLabel="Confirmar dose"
                   >
-                    <Check
-                      size={18}
-                      color={item.completed ? '#04273A' : theme.isDark ? '#04273A' : '#FFFFFF'}
-                      strokeWidth={2.8}
-                    />
+                    {thumbUrl && (
+                      <Image source={{ uri: thumbUrl }} style={styles.medThumb} resizeMode="cover" />
+                    )}
+
+                    <View style={styles.medInfo}>
+                      <Text
+                        style={[
+                          styles.medName,
+                          { color: theme.text },
+                          item.completed && styles.medDoneText,
+                        ]}
+                      >
+                        {item.med.name}
+                      </Text>
+                      <Text style={[styles.medSub, { color: theme.textMuted }]}>
+                        {item.med.dosage} • {FREQUENCY_LABELS[item.med.frequency] || item.med.frequency}
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      onPress={() => void handleToggleCheck(item.med.id, item.time, item.uniqueId)}
+                      style={[
+                        styles.checkCircle,
+                        {
+                          backgroundColor: item.completed
+                            ? '#CBE6EB'
+                            : theme.isDark
+                              ? '#CBE6EB'
+                              : '#04273A',
+                        },
+                      ]}
+                      accessibilityLabel="Confirmar dose"
+                    >
+                      <Check
+                        size={18}
+                        color={item.completed ? '#04273A' : theme.isDark ? '#04273A' : '#FFFFFF'}
+                        strokeWidth={2.8}
+                      />
+                    </TouchableOpacity>
                   </TouchableOpacity>
                 </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
         )}
       </ScrollView>
 
-      {/* Modal Novo Medicamento */}
-      <Modal visible={isAddOpen} transparent animationType="slide" onRequestClose={() => setIsAddOpen(false)}>
+      {/* Modal Novo / Editar Medicamento */}
+      <Modal visible={isModalOpen} transparent animationType="slide" onRequestClose={() => setIsModalOpen(false)}>
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Novo Medicamento</Text>
-              <TouchableOpacity onPress={() => setIsAddOpen(false)}>
-                <X size={22} color={theme.textMuted} />
-              </TouchableOpacity>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>
+                {editingMed ? 'Editar Medicamento' : 'Novo Medicamento'}
+              </Text>
+              <View style={styles.modalHeaderRight}>
+                {editingMed && (
+                  <TouchableOpacity
+                    onPress={() => setConfirmDeleteOpen(true)}
+                    style={[styles.deleteBtn, { backgroundColor: 'rgba(225, 29, 72, 0.12)' }]}
+                    accessibilityLabel="Excluir medicamento"
+                  >
+                    <Trash2 size={18} color={theme.alert} />
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity onPress={() => setIsModalOpen(false)}>
+                  <X size={22} color={theme.textMuted} />
+                </TouchableOpacity>
+              </View>
             </View>
 
             <ScrollView
@@ -517,6 +659,33 @@ export function AgendaScreen() {
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.modalScroll}
             >
+              {/* Foto do Medicamento */}
+              <View style={styles.photoRow}>
+                {photoUri ? (
+                  <Image source={{ uri: photoUri }} style={styles.photoPreview} resizeMode="cover" />
+                ) : (
+                  <View style={[styles.photoPlaceholder, { backgroundColor: theme.canvas }]}>
+                    <Camera size={22} color={theme.textSubtle} />
+                  </View>
+                )}
+                <View style={styles.photoBtns}>
+                  <TouchableOpacity
+                    style={[styles.photoBtn, { backgroundColor: theme.canvas }]}
+                    onPress={() => void pickImage(true)}
+                  >
+                    <Camera size={15} color={theme.text} />
+                    <Text style={[styles.photoBtnText, { color: theme.text }]}>Câmera</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.photoBtn, { backgroundColor: theme.canvas }]}
+                    onPress={() => void pickImage(false)}
+                  >
+                    <ImageIcon size={15} color={theme.text} />
+                    <Text style={[styles.photoBtnText, { color: theme.text }]}>Galeria</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
               <TextInput
                 style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
                 placeholder="Nome do remédio (ex: Loratadina)"
@@ -532,7 +701,9 @@ export function AgendaScreen() {
                 onChangeText={setMedDosage}
               />
 
-              <Text style={[styles.fieldHint, { color: theme.textSubtle }]}>FREQUÊNCIA (ARRASTE PARA O LADO)</Text>
+              <Text style={[styles.fieldHint, { color: theme.textSubtle }]}>
+                FREQUÊNCIA (ARRASTE PARA O LADO)
+              </Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -643,13 +814,13 @@ export function AgendaScreen() {
               <TouchableOpacity
                 style={[styles.saveBtn, { backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A' }]}
                 disabled={saving || !medName.trim()}
-                onPress={() => void handleCreateMed()}
+                onPress={() => void handleSaveMed()}
               >
                 {saving ? (
                   <ActivityIndicator color={theme.isDark ? '#04273A' : '#FFFFFF'} />
                 ) : (
                   <Text style={{ color: theme.isDark ? '#04273A' : '#FFFFFF', fontWeight: '800', fontSize: 15 }}>
-                    Salvar Medicamento
+                    {editingMed ? 'Salvar Alterações' : 'Salvar Medicamento'}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -657,6 +828,26 @@ export function AgendaScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <FeedbackModal
+        visible={confirmDeleteOpen}
+        title="Excluir medicamento?"
+        message={`Tem certeza que deseja excluir "${editingMed?.name}"? Essa ação remove o lembrete da agenda.`}
+        type="warning"
+        confirmText="Excluir"
+        onConfirm={() => void handleDeleteMed()}
+        onClose={() => setConfirmDeleteOpen(false)}
+        theme={theme}
+      />
+
+      <FeedbackModal
+        visible={!!errorModal}
+        title="Não foi possível concluir"
+        message={errorModal}
+        type="error"
+        onClose={() => setErrorModal('')}
+        theme={theme}
+      />
     </SafeAreaView>
   );
 }
@@ -747,11 +938,16 @@ const styles = StyleSheet.create({
   medCard: {
     flex: 1,
     borderRadius: 24,
-    padding: 16,
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
+  },
+  medThumb: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
   },
   medInfo: { flex: 1 },
   medName: { fontSize: 16, fontWeight: '800' },
@@ -773,11 +969,11 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     padding: 24,
-    maxHeight: '85%',
+    maxHeight: '88%',
   },
   modalScroll: {
     gap: 12,
-    paddingBottom: 12,
+    paddingBottom: 16,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -785,7 +981,54 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
+  modalHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  deleteBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   modalTitle: { fontSize: 20, fontWeight: '900' },
+  photoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  photoPreview: {
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+  },
+  photoPlaceholder: {
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  photoBtns: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  photoBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 14,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+  },
+  photoBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
   modalInput: {
     height: 50,
     borderRadius: 16,

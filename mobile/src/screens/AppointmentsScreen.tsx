@@ -11,12 +11,14 @@ import {
   RefreshControl,
   KeyboardAvoidingView,
   Platform,
+  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Plus, Stethoscope, Clock, ArrowUpRight, X, Calendar } from 'lucide-react-native';
+import { Plus, Stethoscope, Clock, ArrowUpRight, X, Calendar, Trash2, MapPin } from 'lucide-react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
+import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 interface Appointment {
   id: string;
@@ -26,6 +28,8 @@ interface Appointment {
   time: string;
   location?: string;
   notes?: string;
+  alertEnabled?: boolean;
+  alertHoursBefore?: number;
   intensiveAlerts: boolean;
 }
 
@@ -34,6 +38,13 @@ function formatDateBR(raw: string): string {
   if (digits.length <= 2) return digits;
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4, 8)}`;
+}
+
+function isoToBR(isoDate?: string): string {
+  if (!isoDate) return '';
+  const parts = isoDate.split('T')[0].split('-');
+  if (parts.length !== 3) return '';
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
 function parseBRDateToISO(brDate: string): string | null {
@@ -60,15 +71,20 @@ export function AppointmentsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingApt, setEditingApt] = useState<Appointment | null>(null);
   const [specialty, setSpecialty] = useState('');
   const [doctorName, setDoctorName] = useState('');
   const [dateStr, setDateStr] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [timeStr, setTimeStr] = useState('');
   const [location, setLocation] = useState('');
+  const [notes, setNotes] = useState('');
+  const [intensiveAlerts, setIntensiveAlerts] = useState(false);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const fetchAppointments = useCallback(async () => {
     if (!activePatient) return;
@@ -91,6 +107,34 @@ export function AppointmentsScreen() {
     setRefreshing(true);
     await fetchAppointments();
     setRefreshing(false);
+  };
+
+  const openCreateModal = () => {
+    setEditingApt(null);
+    setSpecialty('');
+    setDoctorName('');
+    setDateStr('');
+    setTimeStr('');
+    setLocation('');
+    setNotes('');
+    setIntensiveAlerts(false);
+    setFormError('');
+    setShowDatePicker(false);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (apt: Appointment) => {
+    setEditingApt(apt);
+    setSpecialty(apt.specialty);
+    setDoctorName(apt.doctorName || '');
+    setDateStr(isoToBR(apt.date));
+    setTimeStr(apt.time || '');
+    setLocation(apt.location || '');
+    setNotes(apt.notes || '');
+    setIntensiveAlerts(Boolean(apt.intensiveAlerts));
+    setFormError('');
+    setShowDatePicker(false);
+    setIsModalOpen(true);
   };
 
   const handleDateChange = (_event: DateTimePickerEvent, selected?: Date) => {
@@ -122,26 +166,44 @@ export function AppointmentsScreen() {
 
     setSaving(true);
     try {
-      await api.post('/api/appointments', {
+      const payload = {
         patientId: activePatient.id,
         specialty: specialty.trim(),
         doctorName: doctorName.trim() || undefined,
         date: isoDate,
         time: timeStr.trim(),
         location: location.trim() || undefined,
+        notes: notes.trim() || undefined,
         alertEnabled: true,
         alertHoursBefore: 2,
-      });
-      setIsAddOpen(false);
-      setSpecialty('');
-      setDoctorName('');
-      setDateStr('');
-      setTimeStr('');
-      setLocation('');
-      setFormError('');
+        intensiveAlerts,
+      };
+
+      if (editingApt) {
+        await api.put(`/api/appointments/${editingApt.id}`, payload);
+      } else {
+        await api.post('/api/appointments', payload);
+      }
+
+      setIsModalOpen(false);
       await fetchAppointments();
     } catch (err: any) {
       setFormError(err?.message || 'Não foi possível salvar a consulta.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!editingApt) return;
+    setConfirmDeleteOpen(false);
+    setSaving(true);
+    try {
+      await api.delete(`/api/appointments/${editingApt.id}`);
+      setIsModalOpen(false);
+      await fetchAppointments();
+    } catch (err: any) {
+      setFormError(err?.message || 'Não foi possível excluir a consulta.');
     } finally {
       setSaving(false);
     }
@@ -161,7 +223,7 @@ export function AppointmentsScreen() {
           </View>
           <TouchableOpacity
             style={[styles.newBtn, { backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A' }]}
-            onPress={() => setIsAddOpen(true)}
+            onPress={openCreateModal}
           >
             <Plus size={16} color={theme.isDark ? '#04273A' : '#FFFFFF'} strokeWidth={2.6} />
             <Text style={[styles.newBtnText, { color: theme.isDark ? '#04273A' : '#FFFFFF' }]}>
@@ -197,7 +259,12 @@ export function AppointmentsScreen() {
               const month = dt.toLocaleString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
 
               return (
-                <View key={apt.id} style={[styles.card, { backgroundColor: theme.surface }]}>
+                <TouchableOpacity
+                  key={apt.id}
+                  activeOpacity={0.85}
+                  onPress={() => openEditModal(apt)}
+                  style={[styles.card, { backgroundColor: theme.surface }]}
+                >
                   <View style={[styles.dateBox, { backgroundColor: theme.surfaceAlt }]}>
                     <Text style={[styles.dateDay, { color: theme.text }]}>{day}</Text>
                     <Text style={[styles.dateMonth, { color: theme.accent }]}>{month}</Text>
@@ -212,35 +279,61 @@ export function AppointmentsScreen() {
                         Dr(a). {apt.doctorName}
                       </Text>
                     )}
+                    {!!apt.location && (
+                      <View style={styles.locRow}>
+                        <MapPin size={11} color={theme.textSubtle} />
+                        <Text style={[styles.locText, { color: theme.textSubtle }]} numberOfLines={1}>
+                          {apt.location}
+                        </Text>
+                      </View>
+                    )}
                     <View style={styles.timePillRow}>
                       <View style={[styles.timePill, { backgroundColor: theme.canvas }]}>
                         <Clock size={12} color={theme.accent} />
                         <Text style={[styles.timePillText, { color: theme.accent }]}>{apt.time}</Text>
                       </View>
+                      {apt.intensiveAlerts && (
+                        <View style={styles.alertPill}>
+                          <Text style={styles.alertPillText}>Alerta Intensivo</Text>
+                        </View>
+                      )}
                     </View>
                   </View>
 
                   <View style={[styles.arrowCircle, { backgroundColor: theme.surfaceAlt }]}>
                     <ArrowUpRight size={16} color={theme.text} strokeWidth={2.4} />
                   </View>
-                </View>
+                </TouchableOpacity>
               );
             })}
           </View>
         )}
       </ScrollView>
 
-      <Modal visible={isAddOpen} transparent animationType="slide" onRequestClose={() => setIsAddOpen(false)}>
+      <Modal visible={isModalOpen} transparent animationType="slide" onRequestClose={() => setIsModalOpen(false)}>
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Nova Consulta</Text>
-              <TouchableOpacity onPress={() => setIsAddOpen(false)}>
-                <X size={22} color={theme.textMuted} />
-              </TouchableOpacity>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>
+                {editingApt ? 'Editar Consulta' : 'Nova Consulta'}
+              </Text>
+              <View style={styles.modalHeaderRight}>
+                {editingApt && (
+                  <TouchableOpacity
+                    onPress={() => setConfirmDeleteOpen(true)}
+                    style={[styles.deleteBtn, { backgroundColor: 'rgba(225, 29, 72, 0.12)' }]}
+                    accessibilityLabel="Excluir consulta"
+                  >
+                    <Trash2 size={18} color={theme.alert} />
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity onPress={() => setIsModalOpen(false)}>
+                  <X size={22} color={theme.textMuted} />
+                </TouchableOpacity>
+              </View>
             </View>
 
             <ScrollView
@@ -262,6 +355,7 @@ export function AppointmentsScreen() {
                 value={doctorName}
                 onChangeText={setDoctorName}
               />
+
               <View style={styles.dateRow}>
                 <TextInput
                   style={[styles.modalInput, { flex: 1, backgroundColor: theme.canvas, color: theme.text }]}
@@ -304,6 +398,7 @@ export function AppointmentsScreen() {
                   )}
                 </View>
               )}
+
               <TextInput
                 style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
                 placeholder="Horário (ex: 09:30)"
@@ -320,6 +415,25 @@ export function AppointmentsScreen() {
                 value={location}
                 onChangeText={setLocation}
               />
+              <TextInput
+                style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
+                placeholder="Preparo / Observações (opcional)"
+                placeholderTextColor={theme.textSubtle}
+                value={notes}
+                onChangeText={setNotes}
+              />
+
+              <View style={styles.switchRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>
+                    Alerta Intensivo
+                  </Text>
+                  <Text style={{ color: theme.textMuted, fontSize: 11 }}>
+                    Notificações reforçadas para toda a família
+                  </Text>
+                </View>
+                <Switch value={intensiveAlerts} onValueChange={setIntensiveAlerts} />
+              </View>
 
               {!!formError && (
                 <View style={styles.errorBox}>
@@ -336,7 +450,7 @@ export function AppointmentsScreen() {
                   <ActivityIndicator color={theme.isDark ? '#04273A' : '#FFFFFF'} />
                 ) : (
                   <Text style={{ color: theme.isDark ? '#04273A' : '#FFFFFF', fontWeight: '800', fontSize: 15 }}>
-                    Salvar Consulta
+                    {editingApt ? 'Salvar Alterações' : 'Salvar Consulta'}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -344,6 +458,17 @@ export function AppointmentsScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <FeedbackModal
+        visible={confirmDeleteOpen}
+        title="Excluir consulta?"
+        message={`Tem certeza que deseja excluir a consulta de "${editingApt?.specialty}"?`}
+        type="warning"
+        confirmText="Excluir"
+        onConfirm={() => void handleDelete()}
+        onClose={() => setConfirmDeleteOpen(false)}
+        theme={theme}
+      />
     </SafeAreaView>
   );
 }
@@ -408,7 +533,9 @@ const styles = StyleSheet.create({
   cardInfo: { flex: 1 },
   cardTitle: { fontSize: 16, fontWeight: '800' },
   cardDoc: { fontSize: 12, marginTop: 2 },
-  timePillRow: { flexDirection: 'row', marginTop: 8 },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
+  locText: { fontSize: 11, flex: 1 },
+  timePillRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' },
   timePill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -418,6 +545,13 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   timePillText: { fontSize: 12, fontWeight: '700' },
+  alertPill: {
+    backgroundColor: 'rgba(225, 29, 72, 0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  alertPillText: { fontSize: 10, fontWeight: '800', color: '#E11D48' },
   arrowCircle: {
     width: 40,
     height: 40,
@@ -434,17 +568,29 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     padding: 24,
-    maxHeight: '85%',
+    maxHeight: '88%',
   },
   modalScroll: {
     gap: 12,
-    paddingBottom: 12,
+    paddingBottom: 16,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
+  },
+  modalHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  deleteBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   modalTitle: { fontSize: 20, fontWeight: '900' },
   modalInput: {
@@ -473,6 +619,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 999,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 4,
   },
   errorBox: {
     backgroundColor: 'rgba(225, 29, 72, 0.1)',
