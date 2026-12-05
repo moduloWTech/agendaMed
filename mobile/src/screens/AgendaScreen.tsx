@@ -663,7 +663,7 @@ export function AgendaScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 110 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 140 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

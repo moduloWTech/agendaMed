@@ -33,7 +33,8 @@
           "cameraPermission": "Permitir acesso à câmera para fotografar medicamentos e receitas."
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "@react-native-community/datetimepicker"
     ]
   }
 }

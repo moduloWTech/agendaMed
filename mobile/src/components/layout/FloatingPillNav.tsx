@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CalendarHeart, Stethoscope, FolderHeart, User, Lock } from 'lucide-react-native';
 import type { ThemePalette } from '../../theme/tokens';
 
@@ -18,6 +19,7 @@ export function FloatingPillNav({
   vaultLocked = false,
   theme,
 }: FloatingPillNavProps) {
+  const insets = useSafeAreaInsets();
   const items: { id: TabKey; label: string; icon: typeof CalendarHeart; locked?: boolean }[] = [
     { id: 'agenda', label: 'Agenda', icon: CalendarHeart },
     { id: 'consultas', label: 'Consultas', icon: Stethoscope },
@@ -26,7 +28,7 @@ export function FloatingPillNav({
   ];
 
   return (
-    <View style={styles.wrapper} pointerEvents="box-none">
+    <View style={[styles.wrapper, { bottom: Math.max(insets.bottom, 12) + 12 }]} pointerEvents="box-none">
       <View
         style={[
           styles.pillBar,
@@ -81,7 +83,6 @@ export function FloatingPillNav({
 const styles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    bottom: 20,
     left: 16,
     right: 16,
     alignItems: 'center',

@@ -181,7 +181,7 @@ export function VaultScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 110 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 140 },
   header: { paddingTop: 10, marginBottom: 14 },
   kicker: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   title: { fontSize: 26, fontWeight: '900', marginTop: 2 },

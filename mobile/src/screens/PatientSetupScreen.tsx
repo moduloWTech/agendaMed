@@ -13,7 +13,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { HeartHandshake } from 'lucide-react-native';
+import { HeartHandshake, Calendar } from 'lucide-react-native';
+import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
 
@@ -50,8 +51,21 @@ export function PatientSetupScreen() {
   const { user, setActivePatient, theme } = useAuth();
   const [name, setName] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const handleDateChange = (_event: DateTimePickerEvent, selected?: Date) => {
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
+    if (selected) {
+      const dd = String(selected.getDate()).padStart(2, '0');
+      const mm = String(selected.getMonth() + 1).padStart(2, '0');
+      const yyyy = selected.getFullYear();
+      setBirthDate(`${dd}/${mm}/${yyyy}`);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!name.trim()) return;
@@ -136,15 +150,49 @@ export function PatientSetupScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.text }]}>Data de Nascimento (Opcional)</Text>
-                <TextInput
-                  style={[styles.input, { backgroundColor: theme.canvas, color: theme.text }]}
-                  placeholder="DD/MM/AAAA"
-                  placeholderTextColor={theme.textSubtle}
-                  keyboardType="number-pad"
-                  maxLength={10}
-                  value={birthDate}
-                  onChangeText={(val) => setBirthDate(formatDateBR(val))}
-                />
+                <View style={styles.dateRow}>
+                  <TextInput
+                    style={[styles.input, { flex: 1, backgroundColor: theme.canvas, color: theme.text }]}
+                    placeholder="DD/MM/AAAA"
+                    placeholderTextColor={theme.textSubtle}
+                    keyboardType="number-pad"
+                    maxLength={10}
+                    value={birthDate}
+                    onChangeText={(val) => setBirthDate(formatDateBR(val))}
+                  />
+                  <TouchableOpacity
+                    style={[styles.calendarBtn, { backgroundColor: theme.surfaceAlt }]}
+                    onPress={() => setShowDatePicker((prev) => !prev)}
+                    accessibilityLabel="Abrir calendário"
+                  >
+                    <Calendar size={20} color={theme.text} />
+                  </TouchableOpacity>
+                </View>
+
+                {showDatePicker && (
+                  <View style={styles.pickerWrap}>
+                    <DateTimePicker
+                      value={(() => {
+                        const iso = parseBRDateToISO(birthDate);
+                        return iso ? new Date(`${iso}T12:00:00`) : new Date(1960, 0, 1);
+                      })()}
+                      mode="date"
+                      maximumDate={new Date()}
+                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                      onChange={handleDateChange}
+                    />
+                    {Platform.OS === 'ios' && (
+                      <TouchableOpacity
+                        style={[styles.pickerDoneBtn, { backgroundColor: theme.surfaceAlt }]}
+                        onPress={() => setShowDatePicker(false)}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: '800', color: theme.text }}>
+                          Confirmar data
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
               </View>
 
               {!!error && (
@@ -254,6 +302,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontSize: 14,
     fontWeight: '500',
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  calendarBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pickerWrap: {
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 6,
+  },
+  pickerDoneBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
   errorBox: {
     backgroundColor: 'rgba(225, 29, 72, 0.1)',

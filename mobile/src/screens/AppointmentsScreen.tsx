@@ -13,7 +13,8 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Plus, Stethoscope, Clock, ArrowUpRight, X } from 'lucide-react-native';
+import { Plus, Stethoscope, Clock, ArrowUpRight, X, Calendar } from 'lucide-react-native';
+import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
 
@@ -28,6 +29,31 @@ interface Appointment {
   intensiveAlerts: boolean;
 }
 
+function formatDateBR(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4, 8)}`;
+}
+
+function parseBRDateToISO(brDate: string): string | null {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(brDate.trim());
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900) return null;
+  const dt = new Date(year, month - 1, day);
+  if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function formatTimeInput(raw: string): string {
+  const d = raw.replace(/\D/g, '').slice(0, 4);
+  if (d.length <= 2) return d;
+  return `${d.slice(0, 2)}:${d.slice(2, 4)}`;
+}
+
 export function AppointmentsScreen() {
   const { activePatient, theme } = useAuth();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -37,9 +63,11 @@ export function AppointmentsScreen() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [specialty, setSpecialty] = useState('');
   const [doctorName, setDoctorName] = useState('');
-  const [dateStr, setDateStr] = useState(new Date().toISOString().split('T')[0]);
-  const [timeStr, setTimeStr] = useState('09:30');
+  const [dateStr, setDateStr] = useState('');
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [timeStr, setTimeStr] = useState('');
   const [location, setLocation] = useState('');
+  const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
 
   const fetchAppointments = useCallback(async () => {
@@ -65,16 +93,41 @@ export function AppointmentsScreen() {
     setRefreshing(false);
   };
 
+  const handleDateChange = (_event: DateTimePickerEvent, selected?: Date) => {
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
+    if (selected) {
+      const dd = String(selected.getDate()).padStart(2, '0');
+      const mm = String(selected.getMonth() + 1).padStart(2, '0');
+      const yyyy = selected.getFullYear();
+      setDateStr(`${dd}/${mm}/${yyyy}`);
+    }
+  };
+
   const handleSave = async () => {
     if (!activePatient || !specialty.trim()) return;
+    setFormError('');
+
+    const isoDate = parseBRDateToISO(dateStr);
+    if (!isoDate) {
+      setFormError('Informe uma data válida no formato DD/MM/AAAA.');
+      return;
+    }
+
+    if (!/^\d{2}:\d{2}$/.test(timeStr.trim())) {
+      setFormError('Informe um horário válido no formato HH:MM (ex: 09:30).');
+      return;
+    }
+
     setSaving(true);
     try {
       await api.post('/api/appointments', {
         patientId: activePatient.id,
         specialty: specialty.trim(),
         doctorName: doctorName.trim() || undefined,
-        date: dateStr,
-        time: timeStr,
+        date: isoDate,
+        time: timeStr.trim(),
         location: location.trim() || undefined,
         alertEnabled: true,
         alertHoursBefore: 2,
@@ -82,10 +135,13 @@ export function AppointmentsScreen() {
       setIsAddOpen(false);
       setSpecialty('');
       setDoctorName('');
+      setDateStr('');
+      setTimeStr('');
       setLocation('');
+      setFormError('');
       await fetchAppointments();
-    } catch (err) {
-      console.error('Erro ao salvar consulta:', err);
+    } catch (err: any) {
+      setFormError(err?.message || 'Não foi possível salvar a consulta.');
     } finally {
       setSaving(false);
     }
@@ -177,7 +233,7 @@ export function AppointmentsScreen() {
       <Modal visible={isAddOpen} transparent animationType="slide" onRequestClose={() => setIsAddOpen(false)}>
         <KeyboardAvoidingView
           style={styles.modalBackdrop}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
             <View style={styles.modalHeader}>
@@ -187,55 +243,104 @@ export function AppointmentsScreen() {
               </TouchableOpacity>
             </View>
 
-            <TextInput
-              style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
-              placeholder="Especialidade (ex: Cardiologia)"
-              placeholderTextColor={theme.textSubtle}
-              value={specialty}
-              onChangeText={setSpecialty}
-            />
-            <TextInput
-              style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
-              placeholder="Médico(a) (opcional)"
-              placeholderTextColor={theme.textSubtle}
-              value={doctorName}
-              onChangeText={setDoctorName}
-            />
-            <TextInput
-              style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
-              placeholder="Data (AAAA-MM-DD)"
-              placeholderTextColor={theme.textSubtle}
-              value={dateStr}
-              onChangeText={setDateStr}
-            />
-            <TextInput
-              style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
-              placeholder="Horário (ex: 09:30)"
-              placeholderTextColor={theme.textSubtle}
-              value={timeStr}
-              onChangeText={setTimeStr}
-            />
-            <TextInput
-              style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
-              placeholder="Local / Clínica (opcional)"
-              placeholderTextColor={theme.textSubtle}
-              value={location}
-              onChangeText={setLocation}
-            />
-
-            <TouchableOpacity
-              style={[styles.saveBtn, { backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A' }]}
-              disabled={saving || !specialty.trim()}
-              onPress={() => void handleSave()}
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.modalScroll}
             >
-              {saving ? (
-                <ActivityIndicator color={theme.isDark ? '#04273A' : '#FFFFFF'} />
-              ) : (
-                <Text style={{ color: theme.isDark ? '#04273A' : '#FFFFFF', fontWeight: '800', fontSize: 15 }}>
-                  Salvar Consulta
-                </Text>
+              <TextInput
+                style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
+                placeholder="Especialidade (ex: Cardiologia)"
+                placeholderTextColor={theme.textSubtle}
+                value={specialty}
+                onChangeText={setSpecialty}
+              />
+              <TextInput
+                style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
+                placeholder="Médico(a) (opcional)"
+                placeholderTextColor={theme.textSubtle}
+                value={doctorName}
+                onChangeText={setDoctorName}
+              />
+              <View style={styles.dateRow}>
+                <TextInput
+                  style={[styles.modalInput, { flex: 1, backgroundColor: theme.canvas, color: theme.text }]}
+                  placeholder="Data (DD/MM/AAAA)"
+                  placeholderTextColor={theme.textSubtle}
+                  keyboardType="number-pad"
+                  maxLength={10}
+                  value={dateStr}
+                  onChangeText={(v) => setDateStr(formatDateBR(v))}
+                />
+                <TouchableOpacity
+                  style={[styles.calendarBtn, { backgroundColor: theme.surfaceAlt }]}
+                  onPress={() => setShowDatePicker((prev) => !prev)}
+                  accessibilityLabel="Abrir calendário"
+                >
+                  <Calendar size={20} color={theme.text} />
+                </TouchableOpacity>
+              </View>
+
+              {showDatePicker && (
+                <View style={styles.pickerWrap}>
+                  <DateTimePicker
+                    value={(() => {
+                      const iso = parseBRDateToISO(dateStr);
+                      return iso ? new Date(`${iso}T12:00:00`) : new Date();
+                    })()}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'inline' : 'default'}
+                    onChange={handleDateChange}
+                  />
+                  {Platform.OS === 'ios' && (
+                    <TouchableOpacity
+                      style={[styles.pickerDoneBtn, { backgroundColor: theme.surfaceAlt }]}
+                      onPress={() => setShowDatePicker(false)}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '800', color: theme.text }}>
+                        Confirmar data
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
               )}
-            </TouchableOpacity>
+              <TextInput
+                style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
+                placeholder="Horário (ex: 09:30)"
+                placeholderTextColor={theme.textSubtle}
+                keyboardType="number-pad"
+                maxLength={5}
+                value={timeStr}
+                onChangeText={(v) => setTimeStr(formatTimeInput(v))}
+              />
+              <TextInput
+                style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
+                placeholder="Local / Clínica (opcional)"
+                placeholderTextColor={theme.textSubtle}
+                value={location}
+                onChangeText={setLocation}
+              />
+
+              {!!formError && (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>{formError}</Text>
+                </View>
+              )}
+
+              <TouchableOpacity
+                style={[styles.saveBtn, { backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A' }]}
+                disabled={saving || !specialty.trim()}
+                onPress={() => void handleSave()}
+              >
+                {saving ? (
+                  <ActivityIndicator color={theme.isDark ? '#04273A' : '#FFFFFF'} />
+                ) : (
+                  <Text style={{ color: theme.isDark ? '#04273A' : '#FFFFFF', fontWeight: '800', fontSize: 15 }}>
+                    Salvar Consulta
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </ScrollView>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -245,7 +350,7 @@ export function AppointmentsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 110 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 140 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -329,13 +434,17 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     padding: 24,
+    maxHeight: '85%',
+  },
+  modalScroll: {
     gap: 12,
+    paddingBottom: 12,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 12,
   },
   modalTitle: { fontSize: 20, fontWeight: '900' },
   modalInput: {
@@ -343,6 +452,37 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     fontSize: 14,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  calendarBtn: {
+    width: 50,
+    height: 50,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pickerWrap: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  pickerDoneBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  errorBox: {
+    backgroundColor: 'rgba(225, 29, 72, 0.1)',
+    borderRadius: 14,
+    padding: 12,
+  },
+  errorText: {
+    color: '#E11D48',
+    fontSize: 12,
+    fontWeight: '600',
   },
   saveBtn: {
     height: 52,

@@ -11,8 +11,8 @@ export interface User {
   role: 'ADMIN' | 'CARE_GIVER';
   tenantId: string;
   darkMode?: boolean;
-  baseAdvanceMinutes?: number;
-  intensiveAlerts?: boolean;
+  defaultIntensiveAlerts?: boolean;
+  defaultAlertAdvance?: string;
 }
 
 export interface Patient {
@@ -56,9 +56,10 @@ interface AuthContextType {
   setActivePatient: (patient: Patient | null) => void;
   updateUserPreferences: (prefs: {
     darkMode?: boolean;
-    baseAdvanceMinutes?: number;
-    intensiveAlerts?: boolean;
+    defaultIntensiveAlerts?: boolean;
+    defaultAlertAdvance?: string;
   }) => Promise<void>;
+  updateUserProfile: (data: { name: string; email: string }) => Promise<void>;
   refreshBilling: () => Promise<void>;
 }
 
@@ -166,8 +167,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateUserPreferences = async (prefs: {
     darkMode?: boolean;
-    baseAdvanceMinutes?: number;
-    intensiveAlerts?: boolean;
+    defaultIntensiveAlerts?: boolean;
+    defaultAlertAdvance?: string;
   }) => {
     if (!user?.id) return;
     setUser((prev) => (prev ? { ...prev, ...prefs } : null));
@@ -179,6 +180,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.error('Erro ao salvar preferências:', error);
     }
+  };
+
+  const updateUserProfile = async (data: { name: string; email: string }) => {
+    if (!user?.id) return;
+    const updated = await api.put(`/api/users/${user.id}`, data);
+    setUser((prev) => (prev ? { ...prev, ...data, ...(updated || {}) } : null));
   };
 
   const vaultLocked = Boolean(
@@ -204,6 +211,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         setActivePatient,
         updateUserPreferences,
+        updateUserProfile,
         refreshBilling,
       }}
     >
