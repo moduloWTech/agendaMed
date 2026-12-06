@@ -140,7 +140,7 @@ cd mobile && EXPO_NO_TELEMETRY=1 HOME=/tmp npx expo export --platform android --
 1. **Exclusão de conta pelo próprio usuário (LGPD):** *(Concluído na branch `feat/mobile-account-deletion`)*
    - Endpoint `DELETE /api/users/me` (`UserUseCase.deleteOwnAccount`) com transferência segura de posse do tenant quando há outros membros, remoção de `pushSubscriptions`, anonimização LGPD e exclusão física quando possível.
    - Cobertura de testes unitários em `api/src/usecases/user.deleteOwnAccount.test.ts` (3 cenários críticos, 46/46 testes da API passando).
-   - Botão **Excluir Minha Conta** na `ProfileScreen.tsx` com confirmação via `FeedbackModal`, limpeza de sessão e cancelamento de notificações locais.
+   - Botão **Excluir Minha Conta** na `ProfileScreen.tsx` (tanto no App Mobile quanto no Frontend Web) com modal de confirmação irreversível, limpeza de sessão e cancelamento de notificações locais.
 2. **Política de Privacidade e Termos de Uso:**
    - Implementado no worktree da feature. O frontend serve `/privacidade` e `/termos` sem autenticação. O Login/Cadastro e o modal Privacidade & LGPD do Perfil abrem os documentos via `expo-web-browser`.
    - Canal oficial atual confirmado: `contato.moduloweb@gmail.com`.

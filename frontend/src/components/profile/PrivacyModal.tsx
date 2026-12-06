@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { X, Fingerprint, ShieldAlert } from 'lucide-react';
+import { X, Fingerprint, ShieldAlert, FileText, ExternalLink } from 'lucide-react';
 import { Toggle } from '../ui/Toggle';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 
 interface PrivacyModalProps {
   onClose: () => void;
+  onRequestDeleteAccount?: () => void;
 }
 
-export function PrivacyModal({ onClose }: PrivacyModalProps) {
+export function PrivacyModal({ onClose, onRequestDeleteAccount }: PrivacyModalProps) {
   const [biometricsEnabled, setBiometricsEnabled] = useState(false);
 
   return (
@@ -71,6 +72,45 @@ export function PrivacyModal({ onClose }: PrivacyModalProps) {
             </div>
           </section>
 
+          {/* Seção: Documentos Legais */}
+          <section className="flex flex-col gap-2">
+            <h3 className="text-sm font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider px-1 mt-2">
+              Documentos Legais
+            </h3>
+            <a
+              href="/privacidade"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between bg-white dark:bg-slate-800 p-3.5 rounded-[18px] shadow-sm border border-gray-100 dark:border-slate-700 hover:border-teal-500/40 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-xl">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <span className="font-semibold text-sm text-gray-800 dark:text-slate-100">
+                  Política de Privacidade
+                </span>
+              </div>
+              <ExternalLink className="w-4 h-4 text-gray-400 dark:text-slate-400" />
+            </a>
+            <a
+              href="/termos"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between bg-white dark:bg-slate-800 p-3.5 rounded-[18px] shadow-sm border border-gray-100 dark:border-slate-700 hover:border-teal-500/40 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-xl">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <span className="font-semibold text-sm text-gray-800 dark:text-slate-100">
+                  Termos de Uso
+                </span>
+              </div>
+              <ExternalLink className="w-4 h-4 text-gray-400 dark:text-slate-400" />
+            </a>
+          </section>
+
           {/* Seção: Zona de Perigo */}
           <section className="flex flex-col gap-3 mt-4">
             <div className="bg-red-50/50 dark:bg-red-900/20 p-4 rounded-[24px] border border-red-100 dark:border-red-900/50">
@@ -81,7 +121,14 @@ export function PrivacyModal({ onClose }: PrivacyModalProps) {
               <p className="text-sm text-red-600/80 dark:text-red-400/80 mb-4 font-medium">
                 Ao excluir sua conta, você perderá acesso a todos os prontuários e agendamentos.
               </p>
-              <Button variant="alert" fullWidth onClick={() => {}}>
+              <Button
+                variant="alert"
+                fullWidth
+                onClick={() => {
+                  onClose();
+                  if (onRequestDeleteAccount) onRequestDeleteAccount();
+                }}
+              >
                 Excluir Conta
               </Button>
             </div>

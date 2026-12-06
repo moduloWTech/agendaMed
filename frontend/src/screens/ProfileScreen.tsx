@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { User, Settings, Lock, LogOut, Download, FileText, Users, UserPlus, Sparkles } from 'lucide-react';
+import { User, Settings, Lock, LogOut, Download, FileText, Users, UserPlus, Sparkles, Trash2 } from 'lucide-react';
 import { ProfileMenuItem } from '../components/profile/ProfileMenuItem';
 import { UserDataModal } from '../components/profile/UserDataModal';
 import { SettingsModal } from '../components/profile/SettingsModal';
@@ -31,6 +31,23 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState('');
+
+  const handleConfirmDeleteAccount = async () => {
+    setDeletingAccount(true);
+    setDeleteAccountError('');
+    try {
+      await api.delete('/api/users/me');
+      setIsDeleteAccountModalOpen(false);
+      if (onLogout) onLogout();
+    } catch (err: any) {
+      setDeleteAccountError(err?.message || 'Não foi possível excluir sua conta no momento. Tente novamente.');
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
   const [billingEnabled, setBillingEnabled] = useState(false);
   const [billingPlan, setBillingPlan] = useState<'FREE' | 'FAMILY' | 'LEGACY' | null>(null);
   const [billingPrice, setBillingPrice] = useState<number>(19.9);
@@ -269,13 +286,23 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
               onClick={() => setIsPrivacyModalOpen(true)}
             />
 
-            <div className="mt-6 mb-4">
+            <div className="mt-6 mb-4 space-y-2">
               <ProfileMenuItem
                 icon={<LogOut />}
                 title="Sair da Conta"
                 danger
                 onClick={() => {
                   if (onLogout) onLogout();
+                }}
+              />
+              <ProfileMenuItem
+                icon={<Trash2 />}
+                title="Excluir Minha Conta"
+                subtitle="Remover definitivamente seus dados (LGPD)"
+                danger
+                onClick={() => {
+                  setDeleteAccountError('');
+                  setIsDeleteAccountModalOpen(true);
                 }}
               />
             </div>
@@ -486,13 +513,23 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 </div>
               )}
 
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
                 <ProfileMenuItem
                   icon={<LogOut />}
                   title="Sair da Conta"
                   danger
                   onClick={() => {
                     if (onLogout) onLogout();
+                  }}
+                />
+                <ProfileMenuItem
+                  icon={<Trash2 />}
+                  title="Excluir Minha Conta"
+                  subtitle="Remover definitivamente seus dados (LGPD)"
+                  danger
+                  onClick={() => {
+                    setDeleteAccountError('');
+                    setIsDeleteAccountModalOpen(true);
                   }}
                 />
               </div>
@@ -502,8 +539,66 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
       </div>
 
       {isUserDataModalOpen && <UserDataModal onClose={() => setIsUserDataModalOpen(false)} />}
+
+      {isDeleteAccountModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-modal-title"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <h3 id="delete-account-modal-title" className="text-lg font-bold text-slate-900 dark:text-white">
+                Excluir minha conta?
+              </h3>
+            </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Esta ação é permanente (LGPD). Seus dados pessoais e credenciais de acesso serão removidos
+              definitivamente e você será desconectado.
+            </p>
+
+            {deleteAccountError && (
+              <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                {deleteAccountError}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setIsDeleteAccountModalOpen(false)}
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => void handleConfirmDeleteAccount()}
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-60 transition-colors"
+              >
+                {deletingAccount ? 'Excluindo...' : 'Excluir conta'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {isSettingsModalOpen && <SettingsModal onClose={() => setIsSettingsModalOpen(false)} />}
-      {isPrivacyModalOpen && <PrivacyModal onClose={() => setIsPrivacyModalOpen(false)} />}
+      {isPrivacyModalOpen && (
+        <PrivacyModal
+          onClose={() => setIsPrivacyModalOpen(false)}
+          onRequestDeleteAccount={() => {
+            setDeleteAccountError('');
+            setIsDeleteAccountModalOpen(true);
+          }}
+        />
+      )}
 
       {isInviteModalOpen && (
         <InviteCaregiverModal
