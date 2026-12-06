@@ -40,9 +40,11 @@ import {
   scheduleTestNotification,
 } from '../services/notifications';
 import { LegalLinks } from '../components/ui/LegalLinks';
+import { generateAndShareMedicalReportPdf } from '../services/medicalReportPdf';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 const ADVANCE_OPTIONS = ['1h', '2h', '6h', '12h', '24h'];
+const REPORT_PERIOD_OPTIONS = [7, 15, 30, 60];
 
 export function ProfileScreen() {
   const {
@@ -102,6 +104,11 @@ export function ProfileScreen() {
   const [planOpen, setPlanOpen] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
 
+  // Medical Report PDF Modal
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportDays, setReportDays] = useState<number>(30);
+  const [generatingReport, setGeneratingReport] = useState(false);
+
   const loadCaregivers = useCallback(async () => {
     if (!activePatient) return;
     try {
@@ -134,13 +141,33 @@ export function ProfileScreen() {
       });
       return;
     }
-    setFeedback({
-      visible: true,
-      title: 'Relatório Médico em PDF',
-      message:
-        'Para exportar o PDF completo de adesão clínica com gráficos, acesse sua conta pelo navegador em agendamed.moduloweb.com.br → Perfil → Relatório Médico.',
-      type: 'info',
-    });
+    setReportModalOpen(true);
+  };
+
+  const handleGenerateReport = async () => {
+    if (!activePatient) return;
+    setGeneratingReport(true);
+    try {
+      await generateAndShareMedicalReportPdf({
+        patientId: activePatient.id,
+        patientName: activePatient.name,
+        periodDays: reportDays,
+      });
+      setReportModalOpen(false);
+    } catch (err: any) {
+      if (err instanceof ApiError && err.code === 'PLAN_REQUIRED') {
+        setReportModalOpen(false);
+        return;
+      }
+      setFeedback({
+        visible: true,
+        title: 'Erro ao gerar relatório',
+        message: err?.message || 'Não foi possível gerar o PDF no momento. Tente novamente.',
+        type: 'error',
+      });
+    } finally {
+      setGeneratingReport(false);
+    }
   };
 
   const handleOpenInvite = () => {
@@ -693,6 +720,80 @@ export function ProfileScreen() {
           </View>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Modal Relatório Médico em PDF */}
+      <Modal
+        visible={reportModalOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setReportModalOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>Relatório Médico em PDF</Text>
+              <TouchableOpacity onPress={() => setReportModalOpen(false)}>
+                <X size={22} color={theme.textMuted} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 19, marginBottom: 14 }}>
+              Gere o relatório clínico de adesão de{' '}
+              <Text style={{ color: theme.text, fontWeight: '700' }}>{activePatient?.name}</Text> para salvar no
+              aparelho ou enviar diretamente no WhatsApp do médico.
+            </Text>
+
+            <Text style={[styles.sectionLabel, { color: theme.textSubtle, marginTop: 2 }]}>
+              PERÍODO DO RELATÓRIO
+            </Text>
+            <View style={styles.advanceRow}>
+              {REPORT_PERIOD_OPTIONS.map((days) => {
+                const selected = reportDays === days;
+                return (
+                  <TouchableOpacity
+                    key={days}
+                    onPress={() => setReportDays(days)}
+                    style={[
+                      styles.advanceChip,
+                      {
+                        backgroundColor: selected
+                          ? theme.isDark
+                            ? '#CBE6EB'
+                            : '#04273A'
+                          : theme.canvas,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '800',
+                        color: selected ? (theme.isDark ? '#04273A' : '#FFFFFF') : theme.textMuted,
+                      }}
+                    >
+                      {days}d
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <TouchableOpacity
+              style={[styles.primaryBtn, { backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A' }]}
+              disabled={generatingReport}
+              onPress={() => void handleGenerateReport()}
+            >
+              {generatingReport ? (
+                <ActivityIndicator color={theme.isDark ? '#04273A' : '#FFFFFF'} />
+              ) : (
+                <Text style={{ color: theme.isDark ? '#04273A' : '#FFFFFF', fontWeight: '800', fontSize: 15 }}>
+                  Gerar e Compartilhar PDF
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Modal Editar Paciente */}
       <Modal visible={editPatientOpen} transparent animationType="slide" onRequestClose={() => setEditPatientOpen(false)}>

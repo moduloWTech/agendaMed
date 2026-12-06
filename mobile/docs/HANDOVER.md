@@ -97,6 +97,7 @@ mobile/
    - Edição dos dados do usuário e do nome do paciente ativo.
    - Gestão da equipe de cuidadores (convite com link compartilhável e remoção restrita a `ADMIN`).
    - Visualização do plano atual / uso de armazenamento e alternância de modo claro/escuro.
+   - **Relatório Médico em PDF nativo (`medicalReportPdf.ts`):** seleção de período (`7d`, `15d`, `30d`, `60d`), consumo de `GET /api/patients/:id/report-data`, geração do PDF A4 via `expo-print` e compartilhamento/salvamento nativo (incluindo WhatsApp) via `expo-sharing`.
    - Modal **Configurações de Alertas** com `defaultIntensiveAlerts`, `defaultAlertAdvance` (`1h`..`24h`), status das notificações no aparelho e botões **Ativar** / **Testar**.
 6. **Notificações Nativas Locais (`notifications.ts`)**
    - Canal Android `agendamed-reminders` (`Lembretes de Saúde`).
