@@ -26,24 +26,31 @@ export function AppointmentsScreen() {
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [focusedAppointmentId, setFocusedAppointmentId] = useState<string | null>(null);
 
-  const fetchAppointments = useCallback(async () => {
-    if (!activePatient) return;
-    try {
-      setIsLoading(true);
-      const data = await api.get(`/api/patients/${activePatient.id}/appointments`);
-      setAppointments(data || []);
-    } catch (error) {
-      console.error('Erro ao buscar consultas', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [activePatient]);
+  const fetchAppointments = useCallback(
+    async (silent = false) => {
+      if (!activePatient) return;
+      try {
+        if (!silent) setIsLoading(true);
+        const data = await api.get(`/api/patients/${activePatient.id}/appointments`);
+        setAppointments(data || []);
+      } catch (error) {
+        console.error('Erro ao buscar consultas', error);
+      } finally {
+        if (!silent) setIsLoading(false);
+      }
+    },
+    [activePatient]
+  );
 
   useEffect(() => {
-    fetchAppointments();
+    void fetchAppointments(false);
   }, [fetchAppointments]);
 
-  useRealtimeSync(['Appointment'], fetchAppointments);
+  const syncAppointmentsSilently = useCallback(() => {
+    void fetchAppointments(true);
+  }, [fetchAppointments]);
+
+  useRealtimeSync(['Appointment'], syncAppointmentsSilently);
 
   const activeDesktopAppointment =
     appointments.find((a) => a.id === focusedAppointmentId) || appointments[0] || null;
