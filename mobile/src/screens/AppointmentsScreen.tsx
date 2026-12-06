@@ -18,6 +18,7 @@ import { Plus, Stethoscope, Clock, ArrowUpRight, X, Calendar, Trash2, MapPin } f
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
+import { syncAppointmentReminders } from '../services/notifications';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 interface Appointment {
@@ -66,7 +67,7 @@ function formatTimeInput(raw: string): string {
 }
 
 export function AppointmentsScreen() {
-  const { activePatient, theme } = useAuth();
+  const { user, activePatient, theme } = useAuth();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -92,12 +93,17 @@ export function AppointmentsScreen() {
       setLoading(true);
       const data = await api.get(`/api/patients/${activePatient.id}/appointments`);
       setAppointments(data || []);
+      void syncAppointmentReminders(data || [], {
+        defaultAlertAdvance: user?.defaultAlertAdvance,
+        defaultIntensiveAlerts: user?.defaultIntensiveAlerts,
+        patientName: activePatient.name,
+      });
     } catch (err) {
       console.error('Erro ao buscar consultas:', err);
     } finally {
       setLoading(false);
     }
-  }, [activePatient]);
+  }, [activePatient, user?.defaultAlertAdvance, user?.defaultIntensiveAlerts]);
 
   useEffect(() => {
     void fetchAppointments();

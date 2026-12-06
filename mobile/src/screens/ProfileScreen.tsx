@@ -30,9 +30,15 @@ import {
   Share2,
   Check,
   X,
+  Bell,
 } from 'lucide-react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { api, ApiError } from '../services/api';
+import {
+  getNotificationPermissionStatus,
+  requestNotificationPermissions,
+  scheduleTestNotification,
+} from '../services/notifications';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 const ADVANCE_OPTIONS = ['1h', '2h', '6h', '12h', '24h'];
@@ -87,6 +93,8 @@ export function ProfileScreen() {
   const [intensiveAlerts, setIntensiveAlerts] = useState(user?.defaultIntensiveAlerts ?? true);
   const [alertAdvance, setAlertAdvance] = useState(user?.defaultAlertAdvance ?? '24h');
   const [savingSettings, setSavingSettings] = useState(false);
+  const [notifStatus, setNotifStatus] = useState<'granted' | 'denied' | 'undetermined'>('undetermined');
+  const [testingNotif, setTestingNotif] = useState(false);
 
   // Privacy & Plan Modals
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -234,6 +242,52 @@ export function ProfileScreen() {
       setUserError(err?.message || 'Não foi possível atualizar seus dados.');
     } finally {
       setSavingUser(false);
+    }
+  };
+
+  useEffect(() => {
+    if (settingsOpen) {
+      void getNotificationPermissionStatus().then(setNotifStatus);
+    }
+  }, [settingsOpen]);
+
+  const handleTestNotification = async () => {
+    setTestingNotif(true);
+    try {
+      const ok = await scheduleTestNotification();
+      const status = await getNotificationPermissionStatus();
+      setNotifStatus(status);
+      if (ok) {
+        setFeedback({
+          visible: true,
+          title: 'Notificação agendada',
+          message: 'Você receberá um lembrete de teste neste aparelho em instantes.',
+          type: 'success',
+        });
+      } else {
+        setFeedback({
+          visible: true,
+          title: 'Permissão necessária',
+          message: 'Ative as notificações do AgendaMed nas configurações do aparelho para receber lembretes de doses e consultas.',
+          type: 'warning',
+        });
+      }
+    } finally {
+      setTestingNotif(false);
+    }
+  };
+
+  const handleEnableNotifications = async () => {
+    const granted = await requestNotificationPermissions();
+    const status = await getNotificationPermissionStatus();
+    setNotifStatus(status);
+    if (!granted) {
+      setFeedback({
+        visible: true,
+        title: 'Notificações bloqueadas',
+        message: 'Abra as configurações do sistema no aparelho para liberar as notificações do AgendaMed.',
+        type: 'warning',
+      });
     }
   };
 
@@ -798,6 +852,60 @@ export function ProfileScreen() {
                   </TouchableOpacity>
                 );
               })}
+            </View>
+
+            <View
+              style={{
+                borderRadius: 16,
+                padding: 12,
+                backgroundColor: theme.canvas,
+                marginBottom: 14,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+              }}
+            >
+              <Bell size={18} color={notifStatus === 'granted' ? '#10B981' : theme.textMuted} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>
+                  Notificações no aparelho
+                </Text>
+                <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 1 }}>
+                  {notifStatus === 'granted'
+                    ? 'Ativas para doses e consultas'
+                    : 'Permissão pendente ou bloqueada'}
+                </Text>
+              </View>
+              {notifStatus === 'granted' ? (
+                <TouchableOpacity
+                  onPress={() => void handleTestNotification()}
+                  disabled={testingNotif}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 7,
+                    borderRadius: 10,
+                    backgroundColor: theme.surface,
+                  }}
+                >
+                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>
+                    {testingNotif ? 'Enviando...' : 'Testar'}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => void handleEnableNotifications()}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 7,
+                    borderRadius: 10,
+                    backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A',
+                  }}
+                >
+                  <Text style={{ color: theme.isDark ? '#04273A' : '#FFFFFF', fontWeight: '700', fontSize: 12 }}>
+                    Ativar
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             <TouchableOpacity

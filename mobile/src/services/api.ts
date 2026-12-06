@@ -60,9 +60,10 @@ export async function setStoredToken(token: string | null): Promise<void> {
 async function request(endpoint: string, options: RequestInit = {}) {
   const token = await getStoredToken();
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const hasBody = options.body !== undefined && options.body !== null;
 
   const headers: Record<string, string> = {
-    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(hasBody && !isFormData ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...((options.headers as Record<string, string>) || {}),
   };
@@ -79,10 +80,30 @@ async function request(endpoint: string, options: RequestInit = {}) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    const friendlyMessage =
-      errorData.error ||
+    const rawError = typeof errorData.error === 'string' ? errorData.error : '';
+    const isGenericHttpError = [
+      'Bad Request',
+      'Unauthorized',
+      'Forbidden',
+      'Not Found',
+      'Internal Server Error',
+    ].includes(rawError);
+    const rawCandidate =
+      (!isGenericHttpError && rawError) ||
       errorData.message ||
       'Ocorreu um problema na comunicação com o servidor. Tente novamente.';
+
+    let friendlyMessage = rawCandidate;
+    if (typeof rawCandidate === 'string' && rawCandidate.trim().startsWith('[')) {
+      try {
+        const parsed = JSON.parse(rawCandidate);
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.message) {
+          friendlyMessage = `Verifique os dados informados: ${parsed[0].message}`;
+        }
+      } catch {
+        // Mantém a mensagem original se não for JSON válido
+      }
+    }
 
     if (errorData.code === 'PLAN_REQUIRED' || errorData.code === 'BILLING_ACCESS_SUSPENDED') {
       notifyBilling(friendlyMessage, errorData.code);

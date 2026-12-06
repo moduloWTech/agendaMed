@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Appearance } from 'react-native';
 import { api, ApiError, getStoredToken, setStoredToken } from '../services/api';
+import { cancelAllScheduledNotifications } from '../services/notifications';
 import { getTheme, type ThemePalette } from '../theme/tokens';
 
 export interface User {
@@ -158,6 +159,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    await cancelAllScheduledNotifications();
     await setStoredToken(null);
     setUser(null);
     setActivePatient(null);

@@ -15,6 +15,7 @@ import { VaultScreen } from './src/screens/VaultScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { FloatingPillNav, type TabKey } from './src/components/layout/FloatingPillNav';
 import { FeedbackModal } from './src/components/ui/FeedbackModal';
+import { requestNotificationPermissions } from './src/services/notifications';
 
 function MainRouter() {
   const { isAuthenticated, activePatient, isLoading, vaultLocked, theme } = useAuth();
@@ -42,6 +43,12 @@ function MainRouter() {
       setBillingNotice(detail);
     });
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && activePatient) {
+      void requestNotificationPermissions();
+    }
+  }, [isAuthenticated, activePatient]);
 
   if (isLoading || initialSplash) {
     return <SplashScreen />;

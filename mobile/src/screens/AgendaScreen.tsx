@@ -30,6 +30,7 @@ import {
 } from 'lucide-react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { api, API_URL } from '../services/api';
+import { syncMedicationReminders } from '../services/notifications';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 interface Medication {
@@ -121,6 +122,7 @@ export function AgendaScreen() {
         api.get(`/api/patients/${activePatient.id}/medications/history?date=${selectedDateStr}`),
       ]);
       setMedications(medsData || []);
+      void syncMedicationReminders(medsData || [], activePatient.name);
       const done = new Set<string>();
       (histData || []).forEach((h: any) => {
         done.add(`${h.medicationId}-${h.date}-${h.time}`);
@@ -349,12 +351,15 @@ export function AgendaScreen() {
         }
       }
 
+      const rawDatePart = editingMed ? editingMed.startDate.split('T')[0] : selectedDateStr;
+      const startDateIso = `${rawDatePart}T12:00:00.000Z`;
+
       const payload = {
         patientId: activePatient.id,
         name: medName.trim(),
         dosage: medDosage.trim() || '1 dose',
         frequency: medFreq,
-        startDate: editingMed ? editingMed.startDate.split('T')[0] : selectedDateStr,
+        startDate: startDateIso,
         startTime: startTimePayload,
         times: timesPayload,
         instructions: instructionsPayload,
