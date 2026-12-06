@@ -6,8 +6,9 @@
   - O fluxo padrão deve ser:
     1. Implementar as alterações de código solicitadas.
     2. Validar a qualidade (testes unitários com `npm test`, build e tipagem).
-    3. Apresentar o resumo das alterações e os arquivos modificados para o usuário.
-    4. Perguntar se o usuário aprova o commit e o push antes de executar comandos do Git.
+    3. **Atualizar a documentação de progresso antes de qualquer commit:** manter `mobile/docs/HANDOVER.md` e `docs/PROGRESS_APLICATION.md` atualizados com o que foi feito, decisões técnicas e o que falta fazer.
+    4. Apresentar o resumo das alterações e os arquivos modificados para o usuário.
+    5. Perguntar se o usuário aprova o commit e o push antes de executar comandos do Git.
 
 ## 2. Padrões de Interface e Experiência do Usuário (UI/UX)
 - **Proibido o uso de `alert()` nativo:** Sempre utilizar componentes de modais do design system para confirmações, avisos e mensagens de erro.

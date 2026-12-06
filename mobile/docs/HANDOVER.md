@@ -1,0 +1,159 @@
+# AgendaMed Mobile — Documentação de Arquitetura e Handover
+
+Este documento descreve o estado atual do aplicativo nativo **AgendaMed** (`mobile/`), como ele foi construído, quais decisões técnicas e armadilhas já foram resolvidas e o que falta implementar para publicação nas lojas (**Google Play** e **App Store**). Ele foi escrito para permitir que qualquer desenvolvedor ou agente de IA continue o trabalho exatamente de onde parou.
+
+---
+
+## 1. Estado Atual do Repositório
+
+- **Branch ativa:** `feat/mobile-app`
+- **Último commit enviado:** `217eb2a` (`feat(mobile): add local notifications and fix DELETE/startDate API requests`)
+- **Backend conectado em desenvolvimento:** ambiente de staging via `mobile/.env` (arquivo ignorado no `.gitignore` — **nunca commitar**).
+  - Variáveis esperadas em `mobile/.env`:
+    - `EXPO_PUBLIC_API_URL=https://agendamed-staging-836598383155.us-central1.run.app`
+    - `EXPO_PUBLIC_BILLING_ENABLED=true`
+    - `EXPO_PUBLIC_GOOGLE_CLIENT_ID=...` (quando usado no OAuth Google)
+- **Branches `main` e `staging`:** estáveis no backend/web, com RLS habilitado em todas as 11 tabelas do Supabase em ambos os ambientes.
+
+---
+
+## 2. Diretrizes Obrigatórias do Projeto (`AGENTS.md`)
+
+Qualquer agente que continuar este projeto **DEVE** seguir estritamente:
+
+1. **Nunca fazer `git commit` ou `git push` automaticamente:** sempre implementar, validar (`npx tsc --noEmit` e `expo export`), apresentar o resumo das alterações e **pedir autorização explícita** ao usuário antes de executar comandos Git.
+2. **Proibido usar `alert()` / `Alert.alert()` nativo:** todas as confirmações, avisos e erros devem usar o componente `FeedbackModal` (`mobile/src/components/ui/FeedbackModal.tsx`) ou caixas de erro inline no formulário.
+3. **Mensagens de erro claras em português:** nunca exibir status HTTP crus (`"Bad Request"`) ou JSON bruto de validação do Zod na interface.
+4. **Permissões administrativas:** ações como remover cuidadores da equipe ou alterar configurações administrativas devem ser restritas a `user?.role === 'ADMIN'`.
+5. **Preservação do funcionamento existente:** não quebrar fluxos, permissões ou layouts já homologados.
+
+---
+
+## 3. Stack e Arquitetura
+
+- **Framework:** Expo (`~58.1.1`) + React Native (`0.88.1`) + React (`19.3.0`) + TypeScript (`~6.0.3`)
+- **Navegação:** Roteamento leve controlado por estado em `mobile/App.tsx` com barra inferior flutuante (`FloatingPillNav`) respeitando `SafeAreaProvider` / `useSafeAreaInsets`.
+- **Estado Global e Sessão:** `mobile/src/contexts/AuthContext.tsx`
+  - Persistência de token JWT via `expo-secure-store` (`mobile/src/services/api.ts`).
+  - Flag de onboarding via `@react-native-async-storage/async-storage`.
+  - Tema dinâmico claro/escuro (`theme`) baseado nas preferências do usuário (`darkMode`) com paleta definida em `mobile/src/theme/tokens.ts` (Design System V2).
+- **Principais Bibliotecas Nativas:**
+  - `expo-notifications`: lembretes locais agendados (doses e consultas).
+  - `expo-image-picker`: câmera e galeria para fotos de medicamentos e documentos.
+  - `expo-document-picker`: seleção de PDFs e imagens no Prontuário.
+  - `@react-native-community/datetimepicker`: calendário nativo para seleção de datas no padrão brasileiro (`DD/MM/AAAA`).
+  - `lucide-react-native`: ícones vetoriais.
+
+---
+
+## 4. Mapa de Arquivos e O Que Já Foi Feito
+
+```text
+mobile/
+├── App.tsx                                   # Roteador principal, Splash, Onboarding, Auth, PatientSetup, Tabs e permissão de notificações
+├── app.json                                  # Configuração Expo (bundleIdentifier, package, plugins nativos e permissões)
+├── package.json                              # Dependências e scripts Expo
+└── src/
+    ├── components/
+    │   ├── layout/FloatingPillNav.tsx        # Menu inferior flutuante com safe-area (não sobrepõe barra do sistema Android)
+    │   └── ui/FeedbackModal.tsx              # Modal padrão para confirmações, alertas, sucessos e erros
+    ├── contexts/
+    │   └── AuthContext.tsx                   # Autenticação, paciente ativo, billingStatus, tema, preferências e logout
+    ├── screens/
+    │   ├── SplashScreen.tsx                  # Tela inicial de carregamento
+    │   ├── OnboardingScreen.tsx              # Apresentação inicial (exibida uma vez via AsyncStorage)
+    │   ├── AuthScreen.tsx                    # Login e cadastro
+    │   ├── PatientSetupScreen.tsx            # Cadastro inicial do paciente quando a conta ainda não tem um ativo
+    │   ├── AgendaScreen.tsx                  # CRUD completo de medicamentos + doses + foto + sync de notificações
+    │   ├── AppointmentsScreen.tsx            # CRUD completo de consultas + calendário nativo + sync de notificações
+    │   ├── VaultScreen.tsx                   # Prontuário/Cofre: listagem, upload (câmera/galeria/PDF) e exclusão
+    │   └── ProfileScreen.tsx                 # Perfil completo: dados do usuário, paciente, equipe, plano, alertas e notificações
+    ├── services/
+    │   ├── api.ts                            # Cliente HTTP com Bearer token, eventos de billing e parser amigável de erros
+    │   └── notifications.ts                  # Canal Android, permissões, agendamento diário de doses e lembretes de consultas
+    └── theme/
+        └── tokens.ts                         # Paleta de cores Light/Dark (Design System V2)
+```
+
+### Funcionalidades já implementadas e validadas
+
+1. **Autenticação e Onboarding**
+   - Fluxo completo de Splash → Onboarding → Login/Cadastro → Setup de Paciente → App principal.
+   - Logout limpa o token no `SecureStore` e cancela todas as notificações locais agendadas.
+2. **Agenda de Medicamentos (`AgendaScreen.tsx`)**
+   - Navegação por dia/semana, marcação de doses tomadas e histórico diário.
+   - Criação (`POST /api/medications`), edição (`PUT /api/medications/:id`) e exclusão (`DELETE /api/medications/:id`) com confirmação via `FeedbackModal`.
+   - Carrossel horizontal de frequência (`daily`, `sos`, `4h`, `6h`, `8h`, `12h`, `weekly`, `monthly`, `single`, `manual`), horários manuais e máscara `HH:MM`.
+   - Upload de foto via câmera/galeria (`POST /api/upload?purpose=photo`) com miniatura nos cards.
+3. **Consultas (`AppointmentsScreen.tsx`)**
+   - Listagem, criação (`POST /api/appointments`), edição (`PUT /api/appointments/:id`) e exclusão (`DELETE /api/appointments/:id`) com `FeedbackModal`.
+   - Campo de data no padrão brasileiro `DD/MM/AAAA` (vazio por padrão na criação) com botão de calendário nativo (`DateTimePicker`).
+   - Máscara `HH:MM`, local, observações de preparo (`notes`) e toggle de `intensiveAlerts`.
+4. **Prontuário / Cofre (`VaultScreen.tsx`)**
+   - Respeita bloqueio do plano gratuito (`vaultLocked`).
+   - Upload de documentos via câmera, galeria ou seletor de arquivos PDF/imagem (`POST /api/upload?purpose=document` + `POST /api/documents`).
+   - Categorias (`recipe`, `exam`, `report`), data em `DD/MM/AAAA` com calendário nativo e exclusão (`DELETE /api/documents/:id`).
+5. **Perfil e Configurações (`ProfileScreen.tsx`)**
+   - Edição dos dados do usuário e do nome do paciente ativo.
+   - Gestão da equipe de cuidadores (convite com link compartilhável e remoção restrita a `ADMIN`).
+   - Visualização do plano atual / uso de armazenamento e alternância de modo claro/escuro.
+   - Modal **Configurações de Alertas** com `defaultIntensiveAlerts`, `defaultAlertAdvance` (`1h`..`24h`), status das notificações no aparelho e botões **Ativar** / **Testar**.
+6. **Notificações Nativas Locais (`notifications.ts`)**
+   - Canal Android `agendamed-reminders` (`Lembretes de Saúde`).
+   - Sincronização automática de lembretes diários de medicamentos (ignorando `sos`) e lembretes por data/hora de consultas futuras (com alertas extras `2h` e `30min` antes quando `intensiveAlerts` está ativo).
+
+---
+
+## 5. Contratos da API e Armadilhas Conhecidas (Gotchas)
+
+Conhecer esses pontos evita regressões:
+
+- **`Content-Type` em requisições `DELETE`:** o Fastify rejeita `Content-Type: application/json` quando o `body` está vazio (`400 Bad Request`). Em `api.ts`, só enviar `Content-Type: application/json` quando `options.body !== undefined && options.body !== null && !isFormData`.
+- **Validação Zod em `POST`/`PUT /api/medications`:**
+  - `startDate` **deve** ser ISO datetime completo (ex.: `${YYYY-MM-DD}T12:00:00.000Z`), nunca apenas `YYYY-MM-DD`.
+  - `dosage`, `instructions` e `startTime` (`min(4)`) são obrigatórios; para medicamentos `sos`, usar `startTime: '--:--'` e uma instrução padrão caso o campo esteja em branco.
+- **`KeyboardAvoidingView` em modais Android:** não usar `behavior="height"` em modais bottom-sheet com `flex: 1` no Android (colapsa a altura do modal). Usar `behavior={Platform.OS === 'ios' ? 'padding' : undefined}` combinado com `ScrollView` (`keyboardShouldPersistTaps="handled"`).
+- **Expo SDK 58 / RN 0.88 TypeScript:** `StyleSheet.absoluteFillObject` foi removido das tipagens; usar `{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }` ou `StyleSheet.absoluteFill`.
+- **Erros Zod/HTTP no `api.ts`:** o cliente já filtra status genéricos (`"Bad Request"`, etc.) e faz parse de arrays JSON do Zod para exibir mensagens legíveis em português.
+
+---
+
+## 6. Como Validar Alterações
+
+Antes de propor qualquer commit, execute em `mobile/`:
+
+```bash
+# 1. Verificação estática de TypeScript
+cd mobile && npx tsc --noEmit
+
+# 2. Verificação de bundle Hermes/Android (em ambientes sandbox, definir HOME=/tmp)
+cd mobile && EXPO_NO_TELEMETRY=1 HOME=/tmp npx expo export --platform android --output-dir /tmp/agendamed-expo-check && rm -rf /tmp/agendamed-expo-check
+```
+
+---
+
+## 7. O Que Falta Fazer (Roadmap Priorizado)
+
+### Prioridade 1 — Obrigatório para aprovação nas lojas (Google Play & App Store)
+1. **Exclusão de conta pelo próprio usuário (LGPD):**
+   - Verificar/criar endpoint no backend (`api/`) para exclusão segura da conta e dados do usuário (respeitando multi-tenant e caso o usuário seja o último `ADMIN`).
+   - Adicionar fluxo na tela `ProfileScreen.tsx` com confirmação explícita via `FeedbackModal`, limpeza de sessão/notificações e redirecionamento para login.
+2. **Política de Privacidade e Termos de Uso:**
+   - Adicionar links clicáveis (via `expo-web-browser` ou `Linking`) na `AuthScreen.tsx` e na `ProfileScreen.tsx` apontando para as URLs públicas oficiais.
+3. **Configuração de Build EAS (`mobile/eas.json`):**
+   - Criar `eas.json` com perfis `development`, `preview` (APK/TestFlight apontando para staging) e `production` (AAB/IPA apontando para a URL de produção).
+
+### Prioridade 2 — Paridade de Produto e Qualidade
+4. **Fluxo de Assinatura / Upgrade de Plano:**
+   - Definir e implementar o fluxo de upgrade do plano `FREE` para `FAMILY` (ou direcionamento seguro para gerenciamento da assinatura, respeitando as regras de pagamento das lojas).
+5. **Visualização e compartilhamento de documentos no Prontuário (`VaultScreen.tsx`):**
+   - Validar abertura fluida de PDFs e imagens em tela cheia e opção de compartilhar/salvar o arquivo.
+6. **Testes automatizados em `mobile/`:**
+   - Configurar Jest/Vitest no pacote `mobile/` para cobrir `api.ts` (headers, tratamento de erros, billing), cálculo de horários de doses e formatação de datas (`DD/MM/AAAA` ↔ `YYYY-MM-DD`).
+
+### Prioridade 3 — Lançamento
+7. **Homologação em dispositivos físicos (Android e iOS):**
+   - Testar notificações em background, câmera/galeria, upload de PDF e layout em diferentes tamanhos de tela.
+8. **Merge e publicação:**
+   - Merge de `feat/mobile-app` → `staging` → `main` (somente com aprovação do usuário).
+   - Gerar `.aab` (Google Play Console) e `.ipa` (App Store Connect) via EAS Build.
