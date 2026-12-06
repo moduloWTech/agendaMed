@@ -91,6 +91,22 @@ export class UserRouter {
       }
     });
 
+    // ROTA: Excluir a própria conta (LGPD - Protegida)
+    app.delete('/api/users/me', { preHandler: [authMiddleware] }, async (request: any, reply) => {
+      try {
+        const userId = request.user?.id || request.user?.userId;
+        if (!userId) {
+          return reply.status(401).send({ error: 'Sessão inválida.' });
+        }
+        await this.userUseCase.deleteOwnAccount(userId);
+        return reply.status(204).send();
+      } catch (error: any) {
+        app.log.error(error);
+        const statusCode = error.message?.includes('não encontrado') ? 404 : 400;
+        return reply.status(statusCode).send({ error: error.message || 'Não foi possível excluir a conta.' });
+      }
+    });
+
     // ROTA: Deletar Usuário (Protegida)
     app.delete('/api/users/:id', { preHandler: [authMiddleware] }, async (request: any, reply) => {
       try {

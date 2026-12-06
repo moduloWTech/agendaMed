@@ -119,6 +119,65 @@ export class UserUseCase {
     }
   }
 
+  async deleteOwnAccount(userId: string): Promise<void> {
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      throw new Error('Usuário não encontrado.');
+    }
+
+    if (user.tenantId) {
+      const otherMembers = await prisma.user.findMany({
+        where: {
+          tenantId: user.tenantId,
+          id: { not: userId },
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+
+      const tenant = await prisma.tenant.findUnique({ where: { id: user.tenantId } });
+      if (tenant && tenant.ownerId === userId && otherMembers.length > 0) {
+        const nextOwner = otherMembers.find((m) => m.role === 'ADMIN') || otherMembers[0];
+        if (nextOwner.role !== 'ADMIN') {
+          await prisma.user.update({
+            where: { id: nextOwner.id },
+            data: { role: 'ADMIN' },
+          });
+        }
+        await prisma.tenant.update({
+          where: { id: user.tenantId },
+          data: { ownerId: nextOwner.id },
+        });
+      }
+    }
+
+    // Remove inscrições push do usuário
+    await prisma.pushSubscription.deleteMany({
+      where: { userId },
+    });
+
+    // Desvincula do grupo/pacientes e anonimiza dados pessoais (LGPD)
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        name: 'Conta excluída',
+        email: null,
+        phoneWhats: `deleted_${userId.slice(0, 8)}_${Date.now()}`,
+        passwordHash: null,
+        tenantId: null,
+        patients: {
+          set: [],
+        },
+      },
+    });
+
+    // Tenta exclusão física definitiva; se houver FK (histórico ou owner único), permanece 100% anonimizado
+    try {
+      await this.userRepository.delete(userId);
+    } catch {
+      // Mantém registro anonimizado e inacessível
+    }
+  }
+
   async updatePreferences(id: string, data: any): Promise<User> {
     const schema = z.object({
       defaultIntensiveAlerts: z.boolean().optional(),

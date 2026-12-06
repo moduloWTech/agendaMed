@@ -99,6 +99,7 @@ export function ProfileScreen() {
   // Privacy & Plan Modals
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   const loadCaregivers = useCallback(async () => {
     if (!activePatient) return;
@@ -302,6 +303,34 @@ export function ProfileScreen() {
     } finally {
       setSavingSettings(false);
     }
+  };
+
+  const confirmDeleteAccount = () => {
+    setFeedback({
+      visible: true,
+      title: 'Excluir minha conta?',
+      message:
+        'Esta ação é permanente (LGPD). Seus dados pessoais e credenciais de acesso serão removidos definitivamente e você será desconectado deste aparelho.',
+      type: 'warning',
+      confirmText: 'Excluir conta',
+      onConfirm: async () => {
+        setFeedback((prev) => ({ ...prev, visible: false }));
+        setDeletingAccount(true);
+        try {
+          await api.delete('/api/users/me');
+          await logout();
+        } catch (err: any) {
+          setFeedback({
+            visible: true,
+            title: 'Erro ao excluir conta',
+            message: err?.message || 'Não foi possível excluir sua conta no momento. Tente novamente.',
+            type: 'error',
+          });
+        } finally {
+          setDeletingAccount(false);
+        }
+      },
+    });
   };
 
   const confirmRemoveCaregiver = (cg: any) => {
@@ -637,6 +666,29 @@ export function ProfileScreen() {
               <LogOut size={18} color={theme.alert} />
             </View>
             <Text style={[styles.menuTitle, { color: theme.alert }]}>Sair da Conta</Text>
+          </View>
+        </TouchableOpacity>
+
+        {/* Excluir Minha Conta (LGPD) */}
+        <TouchableOpacity
+          style={[styles.menuItem, { backgroundColor: theme.surface }]}
+          disabled={deletingAccount}
+          onPress={confirmDeleteAccount}
+        >
+          <View style={styles.menuLeft}>
+            <View style={[styles.menuIconBox, { backgroundColor: 'rgba(225, 29, 72, 0.12)' }]}>
+              {deletingAccount ? (
+                <ActivityIndicator size="small" color={theme.alert} />
+              ) : (
+                <Trash2 size={18} color={theme.alert} />
+              )}
+            </View>
+            <View>
+              <Text style={[styles.menuTitle, { color: theme.alert }]}>Excluir Minha Conta</Text>
+              <Text style={[styles.menuSub, { color: theme.textSubtle }]}>
+                Remover definitivamente seus dados (LGPD)
+              </Text>
+            </View>
           </View>
         </TouchableOpacity>
       </ScrollView>
