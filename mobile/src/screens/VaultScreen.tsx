@@ -198,11 +198,15 @@ export function VaultScreen() {
 
     setSaving(true);
     try {
+      const safeFileName = (selectedFile.name || `documento_${Date.now()}.pdf`).replace(
+        /[^a-zA-Z0-9._-]/g,
+        '_'
+      );
       const formData = new FormData();
       formData.append('file', {
         uri: selectedFile.uri,
-        name: selectedFile.name,
-        type: selectedFile.type,
+        name: safeFileName,
+        type: selectedFile.type || 'application/octet-stream',
       } as any);
 
       const uploadRes = await api.upload('/api/upload?purpose=document', formData);

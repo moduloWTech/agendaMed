@@ -114,6 +114,7 @@ Conhecer esses pontos evita regressões:
   - `dosage`, `instructions` e `startTime` (`min(4)`) são obrigatórios; para medicamentos `sos`, usar `startTime: '--:--'` e uma instrução padrão caso o campo esteja em branco.
 - **`KeyboardAvoidingView` em modais Android:** não usar `behavior="height"` em modais bottom-sheet com `flex: 1` no Android (colapsa a altura do modal). Usar `behavior={Platform.OS === 'ios' ? 'padding' : undefined}` combinado com `ScrollView` (`keyboardShouldPersistTaps="handled"`).
 - **Expo SDK 58 / RN 0.88 TypeScript:** `StyleSheet.absoluteFillObject` foi removido das tipagens; usar `{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }` ou `StyleSheet.absoluteFill`.
+- **Uploads multipart no Android (`api.upload`):** usar `XMLHttpRequest` dedicado (sem setar `Content-Type` manualmente) e sanitizar o nome do arquivo (`[^a-zA-Z0-9._-]`) para evitar `Network request failed` do `fetch` no OkHttp Android.
 - **Erros Zod/HTTP no `api.ts`:** o cliente já filtra status genéricos (`"Bad Request"`, etc.) e faz parse de arrays JSON do Zod para exibir mensagens legíveis em português.
 
 ---
