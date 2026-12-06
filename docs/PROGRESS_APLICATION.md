@@ -83,7 +83,7 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 3. O que ainda podemos evoluir (Futuras Melhorias) 🚀
 - [ ] **Mobile — Exclusão de conta pelo próprio usuário (LGPD):** obrigatório para aprovação na Google Play e App Store.
-- [ ] **Mobile — Política de Privacidade e Termos de Uso:** links públicos acessíveis no Login e no Perfil.
+- [ ] **Mobile — Política de Privacidade e Termos de Uso:** páginas e links implementados na branch `feat/mobile-privacidade-termos`. Canal oficial atual confirmado: `contato.moduloweb@gmail.com`. Pendentes revisão do conteúdo e validação das URLs no domínio de produção após o deploy do frontend.
 - [ ] **Mobile — Configuração de Build (`mobile/eas.json`):** perfis `development`, `preview` e `production` para gerar `.aab` e `.ipa`.
 - [ ] **Mobile — Fluxo de upgrade de plano, visualização/compartilhamento de PDFs e testes unitários.**
 - [ ] Implementação de gráficos visuais (ApexCharts/Recharts) no relatório médico web.

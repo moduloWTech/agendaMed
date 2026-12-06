@@ -30,6 +30,7 @@ import {
   Sparkles,
   CheckCircle2,
 } from 'lucide-react-native';
+import { LegalLinks } from '../components/ui/LegalLinks';
 import { useAuth } from '../contexts/AuthContext';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -594,6 +595,7 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
                     </TouchableOpacity>
                   </View>
                 )}
+                <LegalLinks theme={theme} />
               </ScrollView>
             </View>
           </KeyboardAvoidingView>

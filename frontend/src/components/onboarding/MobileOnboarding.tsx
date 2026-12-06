@@ -226,7 +226,7 @@ export function MobileOnboarding({ onComplete, onGoToLogin }: MobileOnboardingPr
           </button>
 
           <p className="text-[10px] text-slate-400/90 text-center leading-tight">
-            Ao continuar, você concorda com nossos <span className="underline">Termos de Uso</span> e <span className="underline">Política de Privacidade</span>.
+            Ao continuar, você concorda com nossos <a className="underline" href="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</a> e <a className="underline" href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.
           </p>
         </div>
       </div>

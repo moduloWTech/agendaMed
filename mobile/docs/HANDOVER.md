@@ -139,7 +139,9 @@ cd mobile && EXPO_NO_TELEMETRY=1 HOME=/tmp npx expo export --platform android --
    - Verificar/criar endpoint no backend (`api/`) para exclusão segura da conta e dados do usuário (respeitando multi-tenant e caso o usuário seja o último `ADMIN`).
    - Adicionar fluxo na tela `ProfileScreen.tsx` com confirmação explícita via `FeedbackModal`, limpeza de sessão/notificações e redirecionamento para login.
 2. **Política de Privacidade e Termos de Uso:**
-   - Adicionar links clicáveis (via `expo-web-browser` ou `Linking`) na `AuthScreen.tsx` e na `ProfileScreen.tsx` apontando para as URLs públicas oficiais.
+   - Implementado no worktree da feature. O frontend serve `/privacidade` e `/termos` sem autenticação. O Login/Cadastro e o modal Privacidade & LGPD do Perfil abrem os documentos via `expo-web-browser`.
+   - Canal oficial atual confirmado: `contato.moduloweb@gmail.com`.
+   - Antes da publicação, revisar os textos e validar as páginas no domínio de produção após o deploy do frontend.
 3. **Configuração de Build EAS (`mobile/eas.json`):**
    - Criar `eas.json` com perfis `development`, `preview` (APK/TestFlight apontando para staging) e `production` (AAB/IPA apontando para a URL de produção).
 
