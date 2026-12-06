@@ -63,13 +63,28 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 - **Gerador (`jsPDF` + `jspdf-autotable`):** Exportação em folha A4 com cabeçalho oficial do AgendaMed, estatísticas, tabelas clínicas e espaço para anotações/carimbo médico.
 - **Modal Responsivo (`MedicalReportModal.tsx`):** Seleção de períodos de 7, 15, 30 e 60 dias.
 
+### 📱 Aplicativo Nativo (React Native / Expo — Branch `feat/mobile-app`)
+- **Design System V2 (Light/Dark) e Navegação Segura:** Splash, Onboarding, Login/Cadastro, Setup de Paciente e `FloatingPillNav` com `SafeArea` (sem sobreposição da barra nativa do sistema).
+- **Agenda de Medicamentos (`AgendaScreen.tsx`):** CRUD completo (`POST`, `PUT`, `DELETE`) com confirmação via `FeedbackModal`, carrossel horizontal de frequência (incluindo `sos`), horários manuais, máscara `HH:MM` e upload de foto via câmera/galeria (`POST /api/upload?purpose=photo`).
+- **Consultas (`AppointmentsScreen.tsx`):** CRUD completo com data no padrão brasileiro (`DD/MM/AAAA`), seletor de calendário nativo (`DateTimePicker`), máscara `HH:MM`, local, observações de preparo e toggle de alertas intensivos.
+- **Prontuário / Cofre (`VaultScreen.tsx`):** Upload via câmera, galeria ou seletor de PDF/imagem (`POST /api/upload?purpose=document` + `POST /api/documents`), categorias (`recipe`, `exam`, `report`), calendário nativo, respeito ao bloqueio do plano gratuito e exclusão com confirmação.
+- **Perfil Completo (`ProfileScreen.tsx`):** Edição de dados do usuário e paciente, gestão da equipe de cuidadores (convite com link e remoção restrita a `ADMIN`), visualização de plano/uso de armazenamento, modo claro/escuro e configurações de alertas.
+- **Notificações Nativas Locais (`notifications.ts`):** Canal Android `agendamed-reminders`, agendamento automático diário de doses (ignorando `sos`) e alertas de consultas futuras (com reforços `2h` e `30min` antes quando `intensiveAlerts` ativo), botão de ativação/teste no Perfil e limpeza automática no logout.
+- **Cliente HTTP Blindado (`api.ts`):** Envio condicional de `Content-Type: application/json` apenas quando há `body` (evitando `400 Bad Request` no Fastify em `DELETE`) e extração amigável de erros Zod/HTTP em português.
+- **Documentação Técnica de Continuidade:** Guia completo em [`mobile/docs/HANDOVER.md`](file:///home/mwtechnology/Documentos/MWT/agendaMed/mobile/docs/HANDOVER.md).
+
 ---
 
 ## 2. Em que "pé" estamos (Situação Atual) 📍
-O sistema está **100% completo, em produção, homologado em Mobile, Desktop e Tablet, com infraestrutura de custo zero ativa no Google Cloud Run + Cloud Scheduler + Vercel**.
+- **Web & API (`main` e `staging`):** 100% em produção, homologado em Mobile, Desktop e Tablet, com RLS habilitado em todas as 11 tabelas do Supabase e infraestrutura de custo zero no Google Cloud Run + Cloud Scheduler + Vercel.
+- **Aplicativo Nativo (`feat/mobile-app`):** Núcleo funcional completo e validado (`npx tsc --noEmit` + `expo export --platform android`), conectado ao ambiente de staging, restando os itens obrigatórios para publicação nas lojas (Google Play e App Store).
 
 ---
 
 ## 3. O que ainda podemos evoluir (Futuras Melhorias) 🚀
+- [ ] **Mobile — Exclusão de conta pelo próprio usuário (LGPD):** obrigatório para aprovação na Google Play e App Store.
+- [ ] **Mobile — Política de Privacidade e Termos de Uso:** links públicos acessíveis no Login e no Perfil.
+- [ ] **Mobile — Configuração de Build (`mobile/eas.json`):** perfis `development`, `preview` e `production` para gerar `.aab` e `.ipa`.
+- [ ] **Mobile — Fluxo de upgrade de plano, visualização/compartilhamento de PDFs e testes unitários.**
 - [ ] Implementação de gráficos visuais (ApexCharts/Recharts) no relatório médico web.
 - [ ] Envio de alertas de estoque baixo de medicamentos via Notificação Push.
