@@ -39,6 +39,7 @@ import {
   requestNotificationPermissions,
   scheduleTestNotification,
 } from '../services/notifications';
+import { LegalLinks } from '../components/ui/LegalLinks';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 const ADVANCE_OPTIONS = ['1h', '2h', '6h', '12h', '24h'];
@@ -1035,6 +1036,7 @@ export function ProfileScreen() {
             <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 20 }}>
               Os dados de saúde do paciente são protegidos por criptografia em trânsito (HTTPS) e isolamento multi-tenant no banco de dados. Apenas cuidadores convidados pelo administrador têm acesso às informações da família.
             </Text>
+            {privacyOpen && <LegalLinks theme={theme} inModal />}
             <TouchableOpacity
               style={[styles.primaryBtn, { backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A', marginTop: 8 }]}
               onPress={() => setPrivacyOpen(false)}

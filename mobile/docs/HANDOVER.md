@@ -140,7 +140,9 @@ cd mobile && EXPO_NO_TELEMETRY=1 HOME=/tmp npx expo export --platform android --
    - Cobertura de testes unitários em `api/src/usecases/user.deleteOwnAccount.test.ts` (3 cenários críticos, 46/46 testes da API passando).
    - Botão **Excluir Minha Conta** na `ProfileScreen.tsx` com confirmação via `FeedbackModal`, limpeza de sessão e cancelamento de notificações locais.
 2. **Política de Privacidade e Termos de Uso:**
-   - Adicionar links clicáveis (via `expo-web-browser` ou `Linking`) na `AuthScreen.tsx` e na `ProfileScreen.tsx` apontando para as URLs públicas oficiais.
+   - Implementado no worktree da feature. O frontend serve `/privacidade` e `/termos` sem autenticação. O Login/Cadastro e o modal Privacidade & LGPD do Perfil abrem os documentos via `expo-web-browser`.
+   - Canal oficial atual confirmado: `contato.moduloweb@gmail.com`.
+   - Antes da publicação, revisar os textos e validar as páginas no domínio de produção após o deploy do frontend.
 3. **Configuração de Build EAS (`mobile/eas.json`):**
    - Criar `eas.json` com perfis `development`, `preview` (APK/TestFlight apontando para staging) e `production` (AAB/IPA apontando para a URL de produção).
 
