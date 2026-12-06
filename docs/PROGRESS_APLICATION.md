@@ -82,7 +82,7 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 ---
 
 ## 3. O que ainda podemos evoluir (Futuras Melhorias) 🚀
-- [x] **Mobile — Exclusão de conta pelo próprio usuário (LGPD):** implementado (`DELETE /api/users/me` + botão **Excluir Minha Conta** no Perfil com `FeedbackModal` na branch `feat/mobile-account-deletion`).
+- [x] **Mobile — Exclusão de conta pelo próprio usuário (LGPD):** implementado (`DELETE /api/users/me`, testes unitários em `user.deleteOwnAccount.test.ts` e botão **Excluir Minha Conta** no Perfil com `FeedbackModal` na branch `feat/mobile-account-deletion`).
 - [ ] **Mobile — Política de Privacidade e Termos de Uso:** links públicos acessíveis no Login e no Perfil.
 - [ ] **Mobile — Configuração de Build (`mobile/eas.json`):** perfis `development`, `preview` e `production` para gerar `.aab` e `.ipa`.
 - [ ] **Mobile — Fluxo de upgrade de plano, visualização/compartilhamento de PDFs e testes unitários.**

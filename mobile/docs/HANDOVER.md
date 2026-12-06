@@ -137,6 +137,7 @@ cd mobile && EXPO_NO_TELEMETRY=1 HOME=/tmp npx expo export --platform android --
 ### Prioridade 1 — Obrigatório para aprovação nas lojas (Google Play & App Store)
 1. **Exclusão de conta pelo próprio usuário (LGPD):** *(Concluído na branch `feat/mobile-account-deletion`)*
    - Endpoint `DELETE /api/users/me` (`UserUseCase.deleteOwnAccount`) com transferência segura de posse do tenant quando há outros membros, remoção de `pushSubscriptions`, anonimização LGPD e exclusão física quando possível.
+   - Cobertura de testes unitários em `api/src/usecases/user.deleteOwnAccount.test.ts` (3 cenários críticos, 46/46 testes da API passando).
    - Botão **Excluir Minha Conta** na `ProfileScreen.tsx` com confirmação via `FeedbackModal`, limpeza de sessão e cancelamento de notificações locais.
 2. **Política de Privacidade e Termos de Uso:**
    - Adicionar links clicáveis (via `expo-web-browser` ou `Linking`) na `AuthScreen.tsx` e na `ProfileScreen.tsx` apontando para as URLs públicas oficiais.
