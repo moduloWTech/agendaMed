@@ -825,7 +825,7 @@ export function AgendaScreen() {
 
               {!!formError && (
                 <View style={styles.errorBox}>
-                  <Text style={styles.errorText}>{formError}</Text>
+                  <Text style={[styles.errorText, { color: theme.alert }]}>{formError}</Text>
                 </View>
               )}
 

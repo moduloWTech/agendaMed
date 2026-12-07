@@ -304,7 +304,7 @@ export function AppointmentsScreen() {
                       </View>
                       {apt.intensiveAlerts && (
                         <View style={styles.alertPill}>
-                          <Text style={styles.alertPillText}>Alerta Intensivo</Text>
+                          <Text style={[styles.alertPillText, { color: theme.alert }]}>Alerta Intensivo</Text>
                         </View>
                       )}
                     </View>
@@ -456,7 +456,7 @@ export function AppointmentsScreen() {
 
               {!!formError && (
                 <View style={styles.errorBox}>
-                  <Text style={styles.errorText}>{formError}</Text>
+                  <Text style={[styles.errorText, { color: theme.alert }]}>{formError}</Text>
                 </View>
               )}
 

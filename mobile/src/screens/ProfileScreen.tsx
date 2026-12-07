@@ -892,7 +892,7 @@ export function ProfileScreen() {
                 />
                 {!!inviteError && (
                   <View style={styles.errorBox}>
-                    <Text style={styles.errorText}>{inviteError}</Text>
+                    <Text style={[styles.errorText, { color: theme.alert }]}>{inviteError}</Text>
                   </View>
                 )}
                 <TouchableOpacity
@@ -971,7 +971,7 @@ export function ProfileScreen() {
             />
             {!!userError && (
               <View style={styles.errorBox}>
-                <Text style={styles.errorText}>{userError}</Text>
+                <Text style={[styles.errorText, { color: theme.alert }]}>{userError}</Text>
               </View>
             )}
             <TouchableOpacity
