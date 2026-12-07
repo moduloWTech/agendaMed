@@ -6,7 +6,11 @@
     "orientation": "portrait",
     "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "agendamed",
+    "scheme": [
+      "agendamed",
+      "br.com.moduloweb.agendamed",
+      "com.googleusercontent.apps.836598383155-6ofm6dl0rcj9v0bgc8cbs7mlhmjht6ke"
+    ],
     "splash": {
       "image": "./assets/app-icon.png",
       "resizeMode": "contain",

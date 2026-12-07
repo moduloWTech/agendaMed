@@ -47,6 +47,22 @@ import { FeedbackModal } from '../components/ui/FeedbackModal';
 const ADVANCE_OPTIONS = ['1h', '2h', '6h', '12h', '24h'];
 const REPORT_PERIOD_OPTIONS = [7, 15, 30, 60];
 
+function extractDirectInviteUrl(rawLink: string): string {
+  try {
+    const parsed = new URL(rawLink);
+    if (parsed.hostname.includes('wa.me') || parsed.hostname.includes('whatsapp.com')) {
+      const textParam = parsed.searchParams.get('text') || '';
+      const match = textParam.match(/https?:\/\/[^\s]+/);
+      if (match?.[0]) {
+        return match[0];
+      }
+    }
+  } catch {
+    // Mantém o link original se não for uma URL parseável
+  }
+  return rawLink;
+}
+
 export function ProfileScreen() {
   const {
     user,
@@ -213,7 +229,7 @@ export function ProfileScreen() {
         patientName: activePatient.name,
       });
       if (data?.inviteLink) {
-        setInviteLink(data.inviteLink);
+        setInviteLink(extractDirectInviteUrl(data.inviteLink));
       } else {
         setInviteError('Não foi possível gerar o link de convite.');
       }

@@ -50,7 +50,7 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
     process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || googleClientId;
   const isGoogleConfigured = Boolean(googleClientId || googleAndroidClientId || googleIosClientId);
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+  const [request, response, promptAsync] = Google.useAuthRequest({
     clientId: googleClientId || 'unconfigured-google-client-id',
     androidClientId: googleAndroidClientId || 'unconfigured-google-android-client-id',
     iosClientId: googleIosClientId || 'unconfigured-google-ios-client-id',
@@ -81,7 +81,7 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
 
   useEffect(() => {
     if (response?.type === 'success') {
-      const idToken = response.params?.id_token;
+      const idToken = response.authentication?.idToken || response.params?.id_token;
       if (!idToken) {
         setErrorMsg('Não foi possível obter o token de autenticação do Google.');
         return;
