@@ -11,7 +11,7 @@ import {
   Switch,
   Share,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   User,
   Users,
@@ -41,6 +41,7 @@ import {
 } from '../services/notifications';
 import { LegalLinks } from '../components/ui/LegalLinks';
 import { generateAndShareMedicalReportPdf } from '../services/medicalReportPdf';
+import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 const ADVANCE_OPTIONS = ['1h', '2h', '6h', '12h', '24h'];
@@ -57,6 +58,10 @@ export function ProfileScreen() {
     updateUserProfile,
     theme,
   } = useAuth();
+
+  const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
+  const modalBottomPadding = keyboardHeight > 0 ? 18 : Math.max(insets.bottom + 24, 34);
 
   const isAdmin = user?.role === 'ADMIN';
   const isFreePlan = Boolean(billingStatus?.enabled && billingStatus?.plan === 'FREE');
@@ -728,8 +733,17 @@ export function ProfileScreen() {
         animationType="slide"
         onRequestClose={() => setReportModalOpen(false)}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Relatório Médico em PDF</Text>
               <TouchableOpacity onPress={() => setReportModalOpen(false)}>
@@ -797,8 +811,17 @@ export function ProfileScreen() {
 
       {/* Modal Editar Paciente */}
       <Modal visible={editPatientOpen} transparent animationType="slide" onRequestClose={() => setEditPatientOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Editar Paciente</Text>
               <TouchableOpacity onPress={() => setEditPatientOpen(false)}>
@@ -831,8 +854,17 @@ export function ProfileScreen() {
 
       {/* Modal Convidar Familiar */}
       <Modal visible={inviteOpen} transparent animationType="slide" onRequestClose={() => setInviteOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Convidar Familiar</Text>
               <TouchableOpacity onPress={() => setInviteOpen(false)}>
@@ -904,8 +936,17 @@ export function ProfileScreen() {
 
       {/* Modal Meus Dados */}
       <Modal visible={userDataOpen} transparent animationType="slide" onRequestClose={() => setUserDataOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Meus Dados</Text>
               <TouchableOpacity onPress={() => setUserDataOpen(false)}>
@@ -952,8 +993,17 @@ export function ProfileScreen() {
 
       {/* Modal Configurações de Alertas */}
       <Modal visible={settingsOpen} transparent animationType="slide" onRequestClose={() => setSettingsOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Configurações de Alertas</Text>
               <TouchableOpacity onPress={() => setSettingsOpen(false)}>
@@ -1081,8 +1131,17 @@ export function ProfileScreen() {
 
       {/* Modal Plano da Família */}
       <Modal visible={planOpen} transparent animationType="slide" onRequestClose={() => setPlanOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 Plano {billingStatus?.plan === 'FAMILY' ? 'Família' : 'Gratuito'}
@@ -1126,8 +1185,17 @@ export function ProfileScreen() {
 
       {/* Modal Privacidade & LGPD */}
       <Modal visible={privacyOpen} transparent animationType="slide" onRequestClose={() => setPrivacyOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardHeight }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Privacidade & LGPD</Text>
               <TouchableOpacity onPress={() => setPrivacyOpen(false)}>

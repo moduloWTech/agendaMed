@@ -13,7 +13,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
@@ -31,6 +31,7 @@ import {
 } from 'lucide-react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { api, API_URL } from '../services/api';
+import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 const CATEGORIES = [
@@ -67,6 +68,9 @@ function parseBRDateToISO(brDate: string): string | null {
 
 export function VaultScreen() {
   const { activePatient, theme, refreshBilling } = useAuth();
+  const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
+  const modalBottomPadding = keyboardHeight > 0 ? 18 : Math.max(insets.bottom + 24, 34);
   const [documents, setDocuments] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -391,10 +395,19 @@ export function VaultScreen() {
       {/* Modal Enviar Documento */}
       <Modal visible={isModalOpen} transparent animationType="slide" onRequestClose={() => setIsModalOpen(false)}>
         <KeyboardAvoidingView
-          style={styles.modalBackdrop}
+          style={[styles.modalBackdrop, { paddingBottom: Platform.OS === 'android' ? keyboardHeight : 0 }]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>Enviar Documento</Text>
               <TouchableOpacity onPress={() => setIsModalOpen(false)}>

@@ -80,15 +80,25 @@ export class AuthUseCase {
 
   async loginWithGoogle(credential: string): Promise<{ user: User, accessToken: string }> {
     const clientId = process.env.GOOGLE_CLIENT_ID;
-    if (!clientId) throw new Error('Servidor não configurado para Login com Google.');
+    const audiences = Array.from(
+      new Set(
+        [
+          clientId,
+          process.env.GOOGLE_ANDROID_CLIENT_ID,
+          process.env.GOOGLE_IOS_CLIENT_ID,
+          '836598383155-6ofm6dl0rcj9v0bgc8cbs7mlhmjht6ke.apps.googleusercontent.com',
+        ].filter((id): id is string => Boolean(id))
+      )
+    );
+    if (audiences.length === 0) throw new Error('Servidor não configurado para Login com Google.');
 
-    const client = new OAuth2Client(clientId);
+    const client = new OAuth2Client(clientId || audiences[0]);
     
     let payload;
     try {
       const ticket = await client.verifyIdToken({
         idToken: credential,
-        audience: clientId,
+        audience: audiences,
       });
       payload = ticket.getPayload();
     } catch (e: any) {

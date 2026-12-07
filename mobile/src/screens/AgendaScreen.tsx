@@ -13,7 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import {
   Plus,
@@ -31,6 +31,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { api, API_URL } from '../services/api';
 import { syncMedicationReminders } from '../services/notifications';
+import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { FeedbackModal } from '../components/ui/FeedbackModal';
 
 interface Medication {
@@ -82,6 +83,9 @@ function formatTimeInput(raw: string): string {
 
 export function AgendaScreen() {
   const { user, activePatient, theme, updateUserPreferences } = useAuth();
+  const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
+  const modalBottomPadding = keyboardHeight > 0 ? 18 : Math.max(insets.bottom + 24, 34);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [medications, setMedications] = useState<Medication[]>([]);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
@@ -635,10 +639,19 @@ export function AgendaScreen() {
       {/* Modal Novo / Editar Medicamento */}
       <Modal visible={isModalOpen} transparent animationType="slide" onRequestClose={() => setIsModalOpen(false)}>
         <KeyboardAvoidingView
-          style={styles.modalBackdrop}
+          style={[styles.modalBackdrop, { paddingBottom: Platform.OS === 'android' ? keyboardHeight : 0 }]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <View style={[styles.modalCard, { backgroundColor: theme.surface }]}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: theme.surface,
+                paddingBottom: modalBottomPadding,
+                maxHeight: keyboardHeight > 0 ? '82%' : '90%',
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 {editingMed ? 'Editar Medicamento' : 'Novo Medicamento'}

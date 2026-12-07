@@ -145,8 +145,8 @@ cd mobile && EXPO_NO_TELEMETRY=1 HOME=/tmp npx expo export --platform android --
    - Implementado no worktree da feature. O frontend serve `/privacidade` e `/termos` sem autenticação. O Login/Cadastro e o modal Privacidade & LGPD do Perfil abrem os documentos via `expo-web-browser`.
    - Canal oficial atual confirmado: `contato.moduloweb@gmail.com`.
    - Antes da publicação, revisar os textos e validar as páginas no domínio de produção após o deploy do frontend.
-3. **Configuração de Build EAS (`mobile/eas.json`):**
-   - Criar `eas.json` com perfis `development`, `preview` (APK/TestFlight apontando para staging) e `production` (AAB/IPA apontando para a URL de produção).
+3. **Configuração de Build EAS (`mobile/eas.json`):** *(Concluído)*
+   - Criado `mobile/eas.json` com perfis `development`, `preview` (`.apk` apontando para staging) e `production` (`.aab` com `autoIncrement` apontando para produção).
 
 ### Prioridade 2 — Paridade de Produto e Qualidade
 4. **Fluxo de Assinatura / Upgrade de Plano:**

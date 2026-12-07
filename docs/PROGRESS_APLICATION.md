@@ -84,7 +84,7 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 ## 3. O que ainda podemos evoluir (Futuras Melhorias) 🚀
 - [x] **Mobile & Web — Exclusão de conta pelo próprio usuário (LGPD):** implementado (`DELETE /api/users/me`, testes unitários em `user.deleteOwnAccount.test.ts` e botão **Excluir Minha Conta** com modal de confirmação no Perfil do App Mobile e do Frontend Web).
 - [ ] **Mobile — Política de Privacidade e Termos de Uso:** páginas e links implementados (mesclado de `feat/mobile-privacidade-termos`). Canal oficial atual confirmado: `contato.moduloweb@gmail.com`. Pendentes revisão do conteúdo e validação das URLs no domínio de produção após o deploy do frontend.
-- [ ] **Mobile — Configuração de Build (`mobile/eas.json`):** perfis `development`, `preview` e `production` para gerar `.aab` e `.ipa`.
+- [x] **Mobile — Configuração de Build (`mobile/eas.json`):** perfis `development`, `preview` (`.apk` staging) e `production` (`.aab` produção) criados.
 - [ ] **Mobile — Fluxo de upgrade de plano, visualização/compartilhamento de PDFs e testes unitários.**
 - [ ] Implementação de gráficos visuais (ApexCharts/Recharts) no relatório médico web.
 - [ ] Envio de alertas de estoque baixo de medicamentos via Notificação Push.

@@ -43,10 +43,17 @@ interface AuthScreenProps {
 export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthScreenProps) {
   const { login, register, loginWithGoogle, theme } = useAuth();
 
+  const googleClientId = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID || '';
+  const googleAndroidClientId =
+    process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || googleClientId;
+  const googleIosClientId =
+    process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || googleClientId;
+  const isGoogleConfigured = Boolean(googleClientId || googleAndroidClientId || googleIosClientId);
+
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    clientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
-    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
+    clientId: googleClientId || 'unconfigured-google-client-id',
+    androidClientId: googleAndroidClientId || 'unconfigured-google-android-client-id',
+    iosClientId: googleIosClientId || 'unconfigured-google-ios-client-id',
   });
 
   const [isSheetOpen, setIsSheetOpen] = useState(initialSheetOpen);

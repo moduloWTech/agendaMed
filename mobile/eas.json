@@ -1,0 +1,45 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://agendamed-staging-836598383155.us-central1.run.app",
+        "EXPO_PUBLIC_BILLING_ENABLED": "true",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "836598383155-8heohgtgtf8i3ns4b0cnl90g9msd94ai.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "836598383155-6ofm6dl0rcj9v0bgc8cbs7mlhmjht6ke.apps.googleusercontent.com"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://agendamed-staging-836598383155.us-central1.run.app",
+        "EXPO_PUBLIC_BILLING_ENABLED": "true",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "836598383155-8heohgtgtf8i3ns4b0cnl90g9msd94ai.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "836598383155-6ofm6dl0rcj9v0bgc8cbs7mlhmjht6ke.apps.googleusercontent.com"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://agendamed-836598383155.us-central1.run.app",
+        "EXPO_PUBLIC_BILLING_ENABLED": "true",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "836598383155-8heohgtgtf8i3ns4b0cnl90g9msd94ai.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "836598383155-6ofm6dl0rcj9v0bgc8cbs7mlhmjht6ke.apps.googleusercontent.com"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

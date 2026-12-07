@@ -21,7 +21,10 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-icon.png",
         "backgroundColor": "#04273A"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-secure-store",
@@ -36,6 +39,11 @@
       "expo-web-browser",
       "@react-native-community/datetimepicker",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f752ee4f-5b72-490f-baa7-3fcc4bfd27bc"
+      }
+    }
   }
 }
