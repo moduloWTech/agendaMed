@@ -6,6 +6,13 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 1. O que já foi feito (Concluído) ✅
 
+### Bônus de 15 dias do plano Família
+
+- Famílias novas inscritas no faturamento recebem 15 dias de acesso a partir da criação, com `BILLING_ENABLED=true` e `BILLING_ENROLL_NEW_TENANTS=true`. A API usa `trialUntil` para o bônus e `paidUntil` para a assinatura. No vencimento do bônus, a família passa ao Gratuito se não tiver período pago vigente.
+- A migração adiciona uma coluna opcional e preserva as famílias existentes. O bônus é concedido no cadastro, sem checkout ou cobrança.
+- O fluxo foi validado nas rotas reais da API com dois usuários fictícios em um esquema temporário de staging, removido depois. Após o vencimento, o titular continuou com acesso, novos convites foram bloqueados e a API recusou o acesso do cuidador com a sessão ainda aberta. A simulação de validade paga reativou o vínculo existente.
+- A migração Prisma foi aplicada e verificada nos bancos de staging e produção. A atualização da API está pendente. Ficam pendentes a validação em dispositivos, o tratamento de avisos locais já agendados e a exibição do prazo nas interfaces.
+
 ### 🖥️ Design Multi-Dispositivo (Desktop & Tablet Dedicado)
 - **Regra de Ouro do Mobile Mantida:** O layout mobile PWA/TWA permaneceu 100% homologado e intocado.
 - **Login Split-Screen (60/40):** Hero de branding à esquerda com card institucional e formulário limpo à direita com suporte a OAuth do Google.

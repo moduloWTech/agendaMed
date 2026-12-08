@@ -7,9 +7,17 @@ export class BillingError extends Error {
   constructor(message: string, public statusCode = 403, public code = 'PLAN_REQUIRED') { super(message); }
 }
 export function enabled() { return process.env.BILLING_ENABLED === 'true'; }
-export function planFor(account: { paidUntil: Date | null } | null, active = enabled(), now = new Date()): Plan {
+export function familyTrialEnd(start: Date) {
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 15);
+  return end;
+}
+
+export function planFor(account: { paidUntil: Date | null; trialUntil?: Date | null } | null, active = enabled(), now = new Date()): Plan {
   if (!active || !account) return 'LEGACY';
-  return account.paidUntil && account.paidUntil > now ? 'FAMILY' : 'FREE';
+  if (account.paidUntil && account.paidUntil > now) return 'FAMILY';
+  if (account.trialUntil && account.trialUntil > now) return 'FAMILY';
+  return 'FREE';
 }
 export function assertFeature(plan: Plan, feature: Feature) {
   if (plan !== 'FREE') return;

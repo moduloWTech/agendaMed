@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFor, assertFeature, historyStart, paidThrough, verifySignature } from './policy';
+import { planFor, assertFeature, familyTrialEnd, historyStart, paidThrough, verifySignature } from './policy';
 import { createHmac } from 'node:crypto';
 const now = new Date('2026-12-01T02:00:00Z');
 test('desativado e famílias anteriores preservam acesso', () => {
@@ -13,6 +13,16 @@ test('gratuito não libera recursos pagos; plano pago expira mesmo sem webhook',
   assert.doesNotThrow(() => assertFeature('FAMILY', 'reports'));
   assert.equal(planFor({ paidUntil: new Date('2026-12-02') }, true, now), 'FAMILY');
   assert.equal(planFor({ paidUntil: now }, true, now), 'FREE');
+});
+test('bônus dá acesso por 15 dias e expira no instante exato', () => {
+  const trialUntil = familyTrialEnd(now);
+  const account = { paidUntil: null, trialUntil };
+  assert.equal(trialUntil.toISOString(), '2026-12-16T02:00:00.000Z');
+  assert.equal(planFor(account, true, now), 'FAMILY');
+  assert.equal(planFor(account, true, new Date(trialUntil.getTime() - 1)), 'FAMILY');
+  assert.equal(planFor(account, true, trialUntil), 'FREE');
+  assert.throws(() => assertFeature(planFor(account, true, trialUntil), 'team'), /Família/);
+  assert.equal(planFor({ ...account, paidUntil: new Date('2026-12-31') }, true, trialUntil), 'FAMILY');
 });
 test('histórico usa sete dias de calendário em Fortaleza', () => {
   assert.equal(historyStart(now), '2026-11-24');

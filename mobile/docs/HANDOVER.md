@@ -15,6 +15,12 @@ Este documento descreve o estado atual do aplicativo nativo **AgendaMed** (`mobi
     - `EXPO_PUBLIC_GOOGLE_CLIENT_ID=...` (quando usado no OAuth Google)
 - **Branches `main` e `staging`:** estáveis no backend/web, com RLS habilitado em todas as 11 tabelas do Supabase em ambos os ambientes.
 
+### Bônus do plano Família
+
+- A API concede 15 dias às novas famílias inscritas no faturamento. Durante o bônus, o Android recebe o plano `FAMILY` pelo endpoint de status. Após o vencimento, o plano volta a `FREE` se não houver período pago vigente.
+- O fluxo foi testado pelas rotas da API em um esquema temporário de staging. A API suspendeu o acesso do cuidador e restaurou o mesmo vínculo após a simulação de validade paga.
+- A migração foi aplicada nos bancos de staging e produção. A publicação da API está pendente. A tela Android atual mostra o status do plano sem exibir o prazo do bônus. A validação no AAB e o tratamento de lembretes locais já agendados ainda estão pendentes.
+
 ---
 
 ## 2. Diretrizes Obrigatórias do Projeto (`AGENTS.md`)

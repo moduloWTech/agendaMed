@@ -139,6 +139,7 @@ model BillingAccount {
   subscriptionId String? @unique
   status String @default("FREE")
   paidUntil DateTime?
+  trialUntil DateTime?
   uploadedBytes Int @default(0)
   updatedAt DateTime @updatedAt
 }

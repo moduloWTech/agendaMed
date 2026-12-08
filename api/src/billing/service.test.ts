@@ -71,3 +71,37 @@ test('checkout recupera assinatura criada antes de falha local e não cria cobra
     if (oldUrl === undefined) delete process.env.BILLING_FRONTEND_URL; else process.env.BILLING_FRONTEND_URL = oldUrl;
   }
 });
+
+test('bônus ativo permite substituir assinatura cancelada sem saldo pago', async () => {
+  const previousEnabled = process.env.BILLING_ENABLED;
+  const previousUrl = process.env.BILLING_FRONTEND_URL;
+  process.env.BILLING_ENABLED = 'true';
+  process.env.BILLING_FRONTEND_URL = 'https://example.com';
+  const trialUntil = new Date(Date.now() + 86_400_000);
+  const account = { tenantId: 'a', reference: 'ref-a', subscriptionId: 'sub-a', status: 'cancelled', paidUntil: null as Date | null, trialUntil };
+  const provider = {
+    getSubscription: async () => ({ ...subscription, status: 'cancelled' }),
+    findSubscription: async () => null,
+    create: async (reference: string) => ({
+      ...subscription, id: 'sub-b', external_reference: reference, status: 'pending',
+      init_point: 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=sub-b',
+    }),
+  } as unknown as MercadoPago;
+  const tx = {
+    $queryRaw: async () => [],
+    billingAccount: { findUnique: async () => account, update: async ({ data }: any) => Object.assign(account, data) },
+  };
+  const db = { ...tx, $transaction: async (action: (client: typeof tx) => unknown) => action(tx) };
+  const service = new BillingService(db as unknown as typeof prisma, provider);
+  try {
+    account.paidUntil = trialUntil;
+    await assert.rejects(service.checkout('a', 'user@example.com'), { code: 'SUBSCRIPTION_EXISTS' });
+    account.paidUntil = null;
+    assert.match((await service.checkout('a', 'user@example.com')).url, /sub-b/);
+    assert.equal(account.trialUntil, trialUntil);
+    assert.equal((await service.status('a')).plan, 'FAMILY');
+  } finally {
+    if (previousEnabled === undefined) delete process.env.BILLING_ENABLED; else process.env.BILLING_ENABLED = previousEnabled;
+    if (previousUrl === undefined) delete process.env.BILLING_FRONTEND_URL; else process.env.BILLING_FRONTEND_URL = previousUrl;
+  }
+});

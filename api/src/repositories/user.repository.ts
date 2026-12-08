@@ -1,4 +1,4 @@
-import { enabled, assertFeature, planFor, BillingError } from '../billing/policy';
+import { enabled, assertFeature, familyTrialEnd, planFor, BillingError } from '../billing/policy';
 import { IUserRepository, IUserCreate } from '../interfaces/user.interface';
 import type { User } from '../generated/prisma/client';
 
@@ -100,7 +100,9 @@ export class UserRepository implements IUserRepository {
       });
 
       if (enabled() && process.env.BILLING_ENROLL_NEW_TENANTS === 'true') {
-        await tx.billingAccount.create({ data: { tenantId: tenant.id } });
+        await tx.billingAccount.create({
+          data: { tenantId: tenant.id, trialUntil: familyTrialEnd(tenant.createdAt) }
+        });
       }
 
       const updatedUser = await tx.user.update({

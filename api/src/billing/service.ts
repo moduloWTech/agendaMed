@@ -14,7 +14,7 @@ export class BillingService {
   async status(tenantId: string) {
     const account = await this.account(tenantId);
     return { enabled: enabled() && !!account, plan: planFor(account), price: PRICE, currency: 'BRL',
-      status: account?.status ?? 'LEGACY', paidUntil: account?.paidUntil ?? null,
+      status: account?.status ?? 'LEGACY', paidUntil: account?.paidUntil ?? null, trialUntil: account?.trialUntil ?? null,
       hasSubscription: !!account?.subscriptionId, storageLimitBytes: STORAGE_BYTES,
       storageUsedBytes: account?.uploadedBytes ?? 0 };
   }
@@ -37,7 +37,8 @@ export class BillingService {
         const current = await this.provider.getSubscription(account.subscriptionId);
         validateSubscription(current, reference);
         if (current.status === 'pending') return { url: checkoutUrl(current.init_point) };
-        if (current.status !== 'cancelled' || planFor(account) === 'FAMILY') throw new BillingError('Você já possui uma assinatura. Consulte o plano atual antes de assinar novamente.', 409, 'SUBSCRIPTION_EXISTS');
+        const hasPaidAccess = account.paidUntil && account.paidUntil > new Date();
+        if (current.status !== 'cancelled' || hasPaidAccess) throw new BillingError('Você já possui uma assinatura. Consulte o plano atual antes de assinar novamente.', 409, 'SUBSCRIPTION_EXISTS');
         // Referência determinística permite recuperar uma criação remota caso a gravação local falhe.
         reference = createHash('sha256').update(`${tenantId}:${current.id}`).digest('hex');
       }
