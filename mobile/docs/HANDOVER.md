@@ -161,6 +161,7 @@ cd mobile && EXPO_NO_TELEMETRY=1 HOME=/tmp npx expo export --platform android --
 ### Prioridade 3 — Lançamento
 7. **Homologação em dispositivos físicos (Android e iOS):**
    - Testar notificações em background, câmera/galeria, upload de PDF e layout em diferentes tamanhos de tela.
-8. **Merge e publicação:**
-   - Merge de `feat/mobile-app` → `staging` → `main` (somente com aprovação do usuário).
-   - Gerar `.aab` (Google Play Console) e `.ipa` (App Store Connect) via EAS Build.
+8. **Publicação na Google Play Store:** *(Em andamento — v1.0.0 enviada para revisão em 08/12/2026)*
+   - Build `.aab` (`versionCode 2`, `13.4 MB`, SDK 36) enviado no **Teste Fechado (Alpha)** do Google Play Console (`br.com.moduloweb.agendamed`).
+   - Formulário de feedback beta ativo: `https://forms.gle/nTRMytJgSpmp4Xso7`.
+   - Próximo passo: concluir 14 dias de Teste Fechado com 12+ testadores e solicitar acesso à Produção.

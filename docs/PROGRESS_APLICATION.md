@@ -77,7 +77,7 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 2. Em que "pé" estamos (Situação Atual) 📍
 - **Web & API (`main` e `staging`):** 100% em produção, homologado em Mobile, Desktop e Tablet, com RLS habilitado em todas as 11 tabelas do Supabase e infraestrutura de custo zero no Google Cloud Run + Cloud Scheduler + Vercel.
-- **Aplicativo Nativo (`feat/mobile-app`):** Núcleo funcional completo e validado (`npx tsc --noEmit` + `expo export --platform android`), conectado ao ambiente de staging, restando os itens obrigatórios para publicação nas lojas (Google Play e App Store).
+- **Aplicativo Nativo (`feat/mobile-app`, `staging` e `main` sincronizadas):** v1.0.0 (`versionCode 2`, `.aab` de `13.4 MB`, SDK 36) **enviada para revisão no Teste Fechado da Google Play Store** (`br.com.moduloweb.agendamed`), com formulário de feedback beta (`https://forms.gle/nTRMytJgSpmp4Xso7`), Login com Google Android, notificações locais, exclusão LGPD e PDF nativo.
 
 ---
 
