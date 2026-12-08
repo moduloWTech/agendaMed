@@ -19,7 +19,7 @@ Este documento descreve o estado atual do aplicativo nativo **AgendaMed** (`mobi
 
 - A API concede 15 dias às novas famílias inscritas no faturamento. Durante o bônus, o Android recebe o plano `FAMILY` pelo endpoint de status. Após o vencimento, o plano volta a `FREE` se não houver período pago vigente.
 - O fluxo foi testado pelas rotas da API em um esquema temporário de staging. A API suspendeu o acesso do cuidador e restaurou o mesmo vínculo após a simulação de validade paga.
-- A migração foi aplicada nos bancos de staging e produção. A publicação da API está pendente. A tela Android atual mostra o status do plano sem exibir o prazo do bônus. A validação no AAB e o tratamento de lembretes locais já agendados ainda estão pendentes.
+- A migração e a API foram publicadas em staging e produção. A contagem do bônus foi implementada apenas no perfil web. A tela Android atual mostra o status do plano sem exibir o prazo. A validação no AAB e o tratamento de lembretes locais já agendados ainda estão pendentes.
 
 ---
 

@@ -50,6 +50,8 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
   };
   const [billingEnabled, setBillingEnabled] = useState(false);
   const [billingPlan, setBillingPlan] = useState<'FREE' | 'FAMILY' | 'LEGACY' | null>(null);
+  const [trialUntil, setTrialUntil] = useState<number>(0);
+  const [paidUntil, setPaidUntil] = useState<number>(0);
   const [billingPrice, setBillingPrice] = useState<number>(19.9);
   const [storageUsedBytes, setStorageUsedBytes] = useState<number>(0);
   const [storageLimitBytes, setStorageLimitBytes] = useState<number>(104857600);
@@ -63,6 +65,8 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
         if (current) {
           setBillingEnabled(status.enabled);
           setBillingPlan(status.enabled ? status.plan : null);
+          setTrialUntil(Date.parse(status.trialUntil ?? ''));
+          setPaidUntil(Date.parse(status.paidUntil ?? '') || 0);
           if (typeof status.price === 'number') setBillingPrice(status.price);
           if (typeof status.storageUsedBytes === 'number') setStorageUsedBytes(status.storageUsedBytes);
           if (typeof status.storageLimitBytes === 'number') setStorageLimitBytes(status.storageLimitBytes);
@@ -74,11 +78,17 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
     };
   }, []);
 
-  const billingLink = billingEnabled ? (
+  const now = Date.now();
+  const trialDays = billingPlan === 'FAMILY' && trialUntil > now && paidUntil <= now
+    ? Math.ceil((trialUntil - now) / 86_400_000)
+    : 0;
+  const trialCountdown = trialDays === 1 ? 'Falta 1 dia' : `Faltam ${trialDays} dias`;
+
+  const billingLink = (subtitle: string) => billingEnabled ? (
     <ProfileMenuItem
       icon={<FileText />}
       title="Plano da família"
-      subtitle="Assinatura e recursos disponíveis"
+      subtitle={subtitle}
       onClick={() => {
         window.location.href = '/assinatura';
       }}
@@ -243,7 +253,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
               Conta
             </h2>
 
-            {billingLink}
+            {billingLink(trialDays > 0 ? `Bônus do plano Família · ${trialCountdown}` : 'Assinatura e recursos disponíveis')}
             <ProfileMenuItem
               icon={<User />}
               title="Meus Dados"
@@ -400,17 +410,19 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CBE6EB] text-[#04273A] text-[10px] font-black uppercase tracking-wider">
                     <Sparkles className="w-3 h-3" />
-                    {billingPlan === 'FAMILY' ? 'Plano Família Ativo' : 'Plano Gratuito'}
+                    {trialDays > 0 ? 'Plano Família em teste' : billingPlan === 'FAMILY' ? 'Plano Família Ativo' : 'Plano Gratuito'}
                   </span>
                   <span className="text-sm font-black text-[#04273A] dark:text-white">
-                    {billingPlan === 'FAMILY'
+                    {trialDays > 0 ? trialCountdown : billingPlan === 'FAMILY'
                       ? `${billingPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês`
                       : 'R$ 0'}
                   </span>
                 </div>
 
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {billingPlan === 'FAMILY'
+                  {trialDays > 0
+                    ? 'Ao fim do bônus, sua família volta ao plano Gratuito sem cobrança.'
+                    : billingPlan === 'FAMILY'
                     ? 'Cuidadores convidados, histórico completo, relatórios PDF e cofre de 100 MB liberados.'
                     : 'Faça upgrade para convidar familiares, gerar relatórios em PDF e usar o cofre de documentos.'}
                 </p>
@@ -439,7 +451,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                   }}
                   className="w-full py-3 rounded-full bg-[#04273A] dark:bg-[#CBE6EB] hover:bg-[#175C7A] dark:hover:bg-white text-white dark:text-[#04273A] font-extrabold text-xs transition-all cursor-pointer"
                 >
-                  {billingPlan === 'FAMILY' ? 'Gerenciar Assinatura' : 'Conhecer Plano Família'}
+                  {billingPlan === 'FAMILY' && trialDays === 0 ? 'Gerenciar Assinatura' : 'Conhecer Plano Família'}
                 </button>
               </div>
             )}
@@ -467,7 +479,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 </div>
               </div>
 
-              {billingLink}
+              {billingLink('Assinatura e recursos disponíveis')}
               <ProfileMenuItem
                 icon={<User />}
                 title="Editar Meus Dados"
