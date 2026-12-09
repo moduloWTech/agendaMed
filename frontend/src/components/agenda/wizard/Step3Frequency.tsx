@@ -1,3 +1,4 @@
+import { TimeInput } from '../../ui/TimeInput';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface Step3FrequencyProps {
@@ -59,10 +60,10 @@ export function Step3Frequency({
             <label className="text-gray-700 font-medium text-[15px] ml-1">Quais horários?</label>
             {times.map((time, index) => (
               <div key={index} className="flex items-center gap-3 bg-[#F8FAFC] p-2 pr-4 rounded-[24px] border border-gray-100">
-                <input
-                  type="time"
+                <TimeInput
+                  label={`Horário ${index + 1}`}
                   value={time}
-                  onChange={(e) => updateTime(index, e.target.value)}
+                  onChange={(value) => updateTime(index, value)}
                   className="flex-1 bg-transparent text-xl font-bold text-gray-800 outline-none px-4 py-2"
                 />
                 {times.length > 1 && (
@@ -99,10 +100,10 @@ export function Step3Frequency({
             </div>
             <div className="flex flex-col gap-2">
               <label className="text-gray-700 font-medium text-[15px] ml-1">Horário da Primeira Dose</label>
-              <input
-                type="time"
+              <TimeInput
+                label="Horário da primeira dose"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={setStartTime}
                 className="w-full bg-[#F8FAFC] border-2 border-transparent hover:border-gray-200 focus:border-[var(--color-primary)] rounded-[24px] px-4 py-4 text-gray-800 text-base outline-none transition-all cursor-pointer text-center"
               />
             </div>

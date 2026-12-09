@@ -1,3 +1,5 @@
+import { INVALID_TIME_MESSAGE, normalizeTime } from '../../services/timeInput';
+import { TimeInput } from '../ui/TimeInput';
 import { useState } from 'react';
 import { X, Calendar, Clock, MapPin, BellRing, Stethoscope, User, AlignLeft } from 'lucide-react';
 import { api } from '../../services/api';
@@ -25,6 +27,11 @@ export function AddAppointmentModal({ onClose, onSaved, appointment }: AddAppoin
 
   const handleSave = async () => {
     if (!activePatient || !specialty || !date || !time) return;
+    const normalizedTime = normalizeTime(time);
+    if (!normalizedTime) {
+      setError(INVALID_TIME_MESSAGE);
+      return;
+    }
     setIsSaving(true);
     setError('');
     try {
@@ -33,7 +40,7 @@ export function AddAppointmentModal({ onClose, onSaved, appointment }: AddAppoin
         specialty,
         doctorName,
         date,
-        time,
+        time: normalizedTime,
         location,
         notes,
         intensiveAlerts,
@@ -149,14 +156,14 @@ export function AddAppointmentModal({ onClose, onSaved, appointment }: AddAppoin
               <div className="flex-1">
                 <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">Horário *</label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <div className="absolute inset-y-0 left-0 pl-4 hidden sm:flex items-center pointer-events-none">
                     <Clock className="w-5 h-5 text-gray-400 dark:text-slate-500" />
                   </div>
-                  <input
-                    type="time"
+                  <TimeInput
+                    label="Horário da consulta"
                     value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    className="w-full bg-[#F8FAFC] dark:bg-slate-800 border-2 border-transparent focus:border-[var(--color-primary)] dark:focus:border-slate-500 rounded-[20px] pl-12 pr-4 py-4 text-gray-800 dark:text-slate-100 font-medium outline-none transition-all"
+                    onChange={setTime}
+                    className="w-full bg-[#F8FAFC] dark:bg-slate-800 border-2 border-transparent rounded-[20px] px-2 sm:pl-12 sm:pr-4 py-4 text-gray-800 dark:text-slate-100 font-medium transition-all"
                   />
                 </div>
               </div>

@@ -1,3 +1,5 @@
+import { TimeInput } from '../components/ui/TimeInput';
+import { INVALID_TIME_MESSAGE, normalizeTime } from '../services/timeInput';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -59,12 +61,6 @@ function parseBRDateToISO(brDate: string): string | null {
   const dt = new Date(year, month - 1, day);
   if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-function formatTimeInput(raw: string): string {
-  const d = raw.replace(/\D/g, '').slice(0, 4);
-  if (d.length <= 2) return d;
-  return `${d.slice(0, 2)}:${d.slice(2, 4)}`;
 }
 
 export function AppointmentsScreen() {
@@ -169,8 +165,9 @@ export function AppointmentsScreen() {
       return;
     }
 
-    if (!/^\d{2}:\d{2}$/.test(timeStr.trim())) {
-      setFormError('Informe um horário válido no formato HH:MM (ex: 09:30).');
+    const normalizedTime = normalizeTime(timeStr);
+    if (!normalizedTime) {
+      setFormError(INVALID_TIME_MESSAGE);
       return;
     }
 
@@ -181,7 +178,7 @@ export function AppointmentsScreen() {
         specialty: specialty.trim(),
         doctorName: doctorName.trim() || undefined,
         date: isoDate,
-        time: timeStr.trim(),
+        time: normalizedTime,
         location: location.trim() || undefined,
         notes: notes.trim() || undefined,
         alertEnabled: true,
@@ -418,15 +415,7 @@ export function AppointmentsScreen() {
                 </View>
               )}
 
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
-                placeholder="Horário (ex: 09:30)"
-                placeholderTextColor={theme.textSubtle}
-                keyboardType="number-pad"
-                maxLength={5}
-                value={timeStr}
-                onChangeText={(v) => setTimeStr(formatTimeInput(v))}
-              />
+              <TimeInput label="Horário da consulta" theme={theme} value={timeStr} onChange={setTimeStr} />
               <TextInput
                 style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
                 placeholder="Local / Clínica (opcional)"

@@ -1,3 +1,4 @@
+import { INVALID_TIME_MESSAGE, normalizeTime } from '../../services/timeInput';
 import { useState, useRef } from 'react';
 import { X, ArrowRight, Check } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -48,13 +49,14 @@ export function AddMedicationWizard({ onClose }: AddMedicationWizardProps) {
 
   // Lógica fictícia para mostrar a próxima dose baseada no intervalo
   const getNextDoseText = () => {
+    const displayTime = normalizeTime(startTime) ?? '—';
     if(frequency === 'manual') return 'Os alarmes tocarão apenas nos horários exatos que você definiu acima.';
     if(frequency === 'single') return 'Um único alarme soará na data e horário marcados. Não haverá repetição.';
-    if(frequency === 'daily') return `O alarme soará todos os dias a partir de ${new Date(startDate).toLocaleDateString('pt-BR')} às ${startTime}.`;
-    if(frequency === 'weekly') return `O alarme soará uma vez por semana (no mesmo dia da semana de ${new Date(startDate).toLocaleDateString('pt-BR')}) às ${startTime}.`;
-    if(frequency === 'monthly') return `O alarme soará todo mês no mesmo dia que a data escolhida (${new Date(startDate).toLocaleDateString('pt-BR')}) às ${startTime}.`;
+    if(frequency === 'daily') return `O alarme soará todos os dias a partir de ${new Date(startDate).toLocaleDateString('pt-BR')} às ${displayTime}.`;
+    if(frequency === 'weekly') return `O alarme soará uma vez por semana (no mesmo dia da semana de ${new Date(startDate).toLocaleDateString('pt-BR')}) às ${displayTime}.`;
+    if(frequency === 'monthly') return `O alarme soará todo mês no mesmo dia que a data escolhida (${new Date(startDate).toLocaleDateString('pt-BR')}) às ${displayTime}.`;
     
-    return `Calcularemos os próximos horários baseados na data ${new Date(startDate).toLocaleDateString('pt-BR')} às ${startTime}. Alarmes antigos não soarão.`;
+    return `Calcularemos os próximos horários baseados na data ${new Date(startDate).toLocaleDateString('pt-BR')} às ${displayTime}. Alarmes antigos não soarão.`;
   };
 
   const handleFinish = async () => {
@@ -75,6 +77,13 @@ export function AddMedicationWizard({ onClose }: AddMedicationWizardProps) {
         type: 'warning'
       });
       setStep(1);
+      return;
+    }
+
+    const normalizedTimes = frequency === 'manual' ? times.map(normalizeTime) : [];
+    const normalizedStartTime = frequency === 'manual' ? normalizedTimes[0] : normalizeTime(startTime);
+    if (frequency !== 'sos' && (!normalizedStartTime || normalizedTimes.some((time) => time === null))) {
+      setFeedback({ isOpen: true, title: 'Horário inválido', message: INVALID_TIME_MESSAGE, type: 'warning' });
       return;
     }
 
@@ -101,8 +110,8 @@ export function AddMedicationWizard({ onClose }: AddMedicationWizardProps) {
         instructions,
         frequency,
         startDate: frequency === 'manual' ? new Date().toISOString() : `${startDate}T12:00:00.000Z`,
-        startTime: frequency === 'manual' ? times[0] : startTime,
-        times: frequency === 'manual' ? times : [],
+        startTime: normalizedStartTime ?? startTime,
+        times: normalizedTimes,
         patientId: activePatient.id,
         photoUrl,
         active: true

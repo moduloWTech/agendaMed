@@ -1,3 +1,5 @@
+import { INVALID_TIME_MESSAGE, normalizeTime } from '../../services/timeInput';
+import { TimeInput } from '../ui/TimeInput';
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Save, Trash2, Clock, CheckCircle2, RotateCcw, Plus, Camera, Image as ImageIcon } from 'lucide-react';
@@ -73,6 +75,13 @@ export function EditMedicationModal({ medication, uniqueId, isCompleted, onClose
       setFeedback({ isOpen: true, title: 'Incompleto', message: 'Preencha nome e dosagem.', type: 'warning' });
       return;
     }
+    const normalizedTimes = frequency === 'manual' ? times.map(normalizeTime) : [];
+    const normalizedStartTime = frequency === 'manual' ? normalizedTimes[0] : normalizeTime(startTime);
+    if (frequency !== 'sos' && (!normalizedStartTime || normalizedTimes.some((time) => time === null))) {
+      setFeedback({ isOpen: true, title: 'Horário inválido', message: INVALID_TIME_MESSAGE, type: 'warning' });
+      return;
+    }
+
     setIsLoading(true);
     try {
       let uploadedPhotoUrl = photoUrl;
@@ -93,8 +102,8 @@ export function EditMedicationModal({ medication, uniqueId, isCompleted, onClose
         instructions,
         frequency,
         startDate: frequency === 'manual' ? new Date().toISOString() : `${startDate}T12:00:00.000Z`,
-        startTime: frequency === 'manual' ? times[0] : startTime,
-        times: frequency === 'manual' ? times : [],
+        startTime: normalizedStartTime ?? startTime,
+        times: normalizedTimes,
         photoUrl: uploadedPhotoUrl
       });
       onRefresh();
@@ -290,10 +299,10 @@ export function EditMedicationModal({ medication, uniqueId, isCompleted, onClose
                   <label className="text-gray-700 dark:text-slate-300 font-medium text-[15px] ml-1">Quais horários?</label>
                   {times.map((time, index) => (
                     <div key={index} className="flex items-center gap-3 bg-[#F8FAFC] dark:bg-slate-800 p-2 pr-4 rounded-[24px] border border-gray-100 dark:border-slate-700">
-                      <input
-                        type="time"
+                      <TimeInput
+                        label={`Horário ${index + 1}`}
                         value={time}
-                        onChange={(e) => updateTime(index, e.target.value)}
+                        onChange={(value) => updateTime(index, value)}
                         className="flex-1 bg-transparent text-xl font-bold text-gray-800 dark:text-slate-100 outline-none px-4 py-2"
                       />
                       {times.length > 1 && (
@@ -326,10 +335,10 @@ export function EditMedicationModal({ medication, uniqueId, isCompleted, onClose
                   </div>
                   <div className="flex flex-col gap-2">
                     <label className="text-gray-700 dark:text-slate-300 font-medium text-[15px] ml-1">Horário Base</label>
-                    <input
-                      type="time"
+                    <TimeInput
+                      label="Horário base"
                       value={startTime}
-                      onChange={(e) => setStartTime(e.target.value)}
+                      onChange={setStartTime}
                       className="w-full bg-[#F8FAFC] dark:bg-slate-800 border-2 border-transparent hover:border-gray-200 dark:hover:border-slate-700 focus:border-[var(--color-primary)] dark:focus:border-slate-500 rounded-[24px] px-4 py-4 text-gray-800 dark:text-slate-200 text-base outline-none transition-all cursor-pointer text-center"
                     />
                   </div>

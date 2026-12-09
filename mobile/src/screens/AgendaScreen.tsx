@@ -1,3 +1,5 @@
+import { TimeInput } from '../components/ui/TimeInput';
+import { INVALID_TIME_MESSAGE, normalizeTime } from '../services/timeInput';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
@@ -74,12 +76,6 @@ const FREQUENCY_LABELS: Record<string, string> = {
   single: 'Dose única',
   manual: 'Horários manuais',
 };
-
-function formatTimeInput(raw: string): string {
-  const d = raw.replace(/\D/g, '').slice(0, 4);
-  if (d.length <= 2) return d;
-  return `${d.slice(0, 2)}:${d.slice(2, 4)}`;
-}
 
 export function AgendaScreen() {
   const { user, activePatient, theme, updateUserPreferences } = useAuth();
@@ -321,20 +317,25 @@ export function AgendaScreen() {
 
     const isSos = medFreq === 'sos';
     const isManual = medFreq === 'manual';
-    const validManualTimes = manualTimes.map((t) => t.trim()).filter((t) => /^\d{2}:\d{2}$/.test(t));
+    const initialTime = normalizeTime(medTime);
+    const manualDrafts = manualTimes.filter((time) => time && time !== ':');
+    const normalizedManualTimes = manualDrafts.map(normalizeTime);
 
-    if (!isSos && !isManual && !/^\d{2}:\d{2}$/.test(medTime.trim())) {
-      setFormError('Informe um horário válido no formato HH:MM (ex: 08:00).');
+    if ((!isSos && !isManual && !initialTime) ||
+        (isManual && normalizedManualTimes.some((time) => time === null))) {
+      setFormError(INVALID_TIME_MESSAGE);
       return;
     }
 
-    if (isManual && validManualTimes.length === 0) {
-      setFormError('Adicione pelo menos um horário válido (HH:MM).');
+    const timesPayload = isSos ? [] : isManual
+      ? normalizedManualTimes.filter((time): time is string => time !== null)
+      : initialTime ? [initialTime] : [];
+    const startTimePayload = timesPayload[0] ?? '--:--';
+    if (isManual && timesPayload.length === 0) {
+      setFormError('Adicione pelo menos um horário válido.');
       return;
     }
 
-    const startTimePayload = isSos ? '--:--' : isManual ? validManualTimes[0] : medTime.trim();
-    const timesPayload = isSos ? [] : isManual ? validManualTimes : [medTime.trim()];
     const instructionsPayload =
       medInstructions.trim() || (isSos ? 'Tomar somente se necessário' : 'Uso conforme prescrição');
 
@@ -771,18 +772,12 @@ export function AgendaScreen() {
                 <View style={styles.manualList}>
                   {manualTimes.map((t, idx) => (
                     <View key={idx} style={styles.manualRow}>
-                      <TextInput
-                        style={[styles.modalInput, { flex: 1, backgroundColor: theme.canvas, color: theme.text }]}
-                        placeholder="HH:MM"
-                        placeholderTextColor={theme.textSubtle}
-                        keyboardType="number-pad"
-                        maxLength={5}
+                      <TimeInput
+                        style={{ flex: 1 }}
+                        label={`Horário ${idx + 1}`}
+                        theme={theme}
                         value={t}
-                        onChangeText={(v) => {
-                          const next = [...manualTimes];
-                          next[idx] = formatTimeInput(v);
-                          setManualTimes(next);
-                        }}
+                        onChange={(value) => setManualTimes((previous) => previous.map((time, index) => index === idx ? value : time))}
                       />
                       {manualTimes.length > 1 && (
                         <TouchableOpacity
@@ -804,15 +799,7 @@ export function AgendaScreen() {
                   </TouchableOpacity>
                 </View>
               ) : (
-                <TextInput
-                  style={[styles.modalInput, { backgroundColor: theme.canvas, color: theme.text }]}
-                  placeholder="Horário inicial (ex: 08:00)"
-                  placeholderTextColor={theme.textSubtle}
-                  keyboardType="number-pad"
-                  maxLength={5}
-                  value={medTime}
-                  onChangeText={(v) => setMedTime(formatTimeInput(v))}
-                />
+                <TimeInput label="Horário inicial" theme={theme} value={medTime} onChange={setMedTime} />
               )}
 
               <TextInput
