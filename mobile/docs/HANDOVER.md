@@ -6,6 +6,10 @@ Este documento descreve o estado atual do aplicativo nativo **AgendaMed** (`mobi
 
 ## 1. Estado Atual do Repositório
 
+- **Digitação de horários:** medicamentos e consultas usam campos separados para hora e minutos. Ao digitar dois dígitos válidos, o foco passa aos minutos. Se o usuário deixar os minutos vazios, o formulário salva com `00`. O formato enviado à API continua `HH:mm`. Validar a troca de foco no teclado Android antes de publicar o próximo AAB.
+
+- **Restauração de sessão:** o Android chama `GET /api/auth/me` ao reabrir. A API respondia HTTP 404 na versão publicada e o app descartava o token. A rota foi implementada no backend. Após a publicação, validar reabertura a frio e entrega de um lembrete usando o AAB atual.
+
 - **Branch ativa:** `feat/mobile-app`
 - **Último commit enviado:** `217eb2a` (`feat(mobile): add local notifications and fix DELETE/startDate API requests`)
 - **Backend conectado em desenvolvimento:** ambiente de staging via `mobile/.env` (arquivo ignorado no `.gitignore` — **nunca commitar**).

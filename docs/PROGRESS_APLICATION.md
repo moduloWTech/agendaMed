@@ -6,6 +6,16 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 1. O que já foi feito (Concluído) ✅
 
+### Digitação de horários na web e no Android
+
+- Os formulários de medicamentos e consultas usam dois campos, hora e minutos. O foco avança após dois dígitos válidos, e os minutos omitidos assumem `00` no salvamento. As entradas inválidas mostram uma mensagem antes do envio.
+- A API continua recebendo horários em `HH:mm`. A melhoria está pendente de publicação web e validação do teclado em um aparelho Android.
+
+### Restauração da sessão no Android
+
+- A API disponibiliza a rota autenticada `GET /api/auth/me` que o Android já chama ao reabrir. A rota devolve os dados do próprio perfil e usa as verificações existentes de sessão e acesso da família.
+- A versão publicada respondia HTTP 404 à chamada, o que fazia o app apagar o token salvo. A correção está pendente de publicação e de teste de reabertura e entrega dos lembretes em um aparelho.
+
 ### Bônus de 15 dias do plano Família
 
 - Famílias novas inscritas no faturamento recebem 15 dias de acesso a partir da criação, com `BILLING_ENABLED=true` e `BILLING_ENROLL_NEW_TENANTS=true`. A API usa `trialUntil` para o bônus e `paidUntil` para a assinatura. No vencimento do bônus, a família passa ao Gratuito se não tiver período pago vigente.

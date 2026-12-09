@@ -10,6 +10,22 @@ import bcrypt from 'bcrypt';
 import { getRequiredEnv } from '../config/env';
 
 export class AuthUseCase {
+  async getSessionUser(id: string, tenantId: string) {
+    const user = await this.userRepository.findById(id);
+    if (!user || user.tenantId !== tenantId) return null;
+
+    return {
+      id: user.id,
+      tenantId: user.tenantId,
+      role: user.role,
+      name: user.name,
+      email: user.email,
+      phoneWhats: user.phoneWhats,
+      darkMode: user.darkMode,
+      defaultIntensiveAlerts: user.defaultIntensiveAlerts,
+      defaultAlertAdvance: user.defaultAlertAdvance,
+    };
+  }
   constructor(private userRepository: IUserRepository) {}
 
   async register(data: IRegisterData): Promise<{ user: User, accessToken: string }> {
