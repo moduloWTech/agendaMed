@@ -11,9 +11,14 @@ export interface BillingStatus {
   price: number;
   status: string;
   paidUntil: string | null;
+  trialUntil?: string | null;
   hasSubscription: boolean;
   storageLimitBytes: number;
   storageUsedBytes: number;
+}
+
+function hasPaidAccess(billing: BillingStatus, now = Date.now()) {
+  return Date.parse(billing.paidUntil ?? '') > now;
 }
 
 export function BillingScreen() {
@@ -24,6 +29,12 @@ export function BillingScreen() {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [notice, setNotice] = useState('');
   const admin = user?.role === 'ADMIN';
+  const now = Date.now();
+  const trialUntil = Date.parse(billing?.trialUntil ?? '');
+  const trialDays = billing?.plan === 'FAMILY' && trialUntil > now && !hasPaidAccess(billing, now)
+    ? Math.ceil((trialUntil - now) / 86_400_000)
+    : 0;
+  const inTrial = trialDays > 0;
 
   const load = useCallback(async () => {
     try {
@@ -56,7 +67,7 @@ export function BillingScreen() {
         setNotice(
           name === 'cancel'
             ? 'Renovação cancelada. O acesso Família continua até o fim do período pago.'
-            : result.plan === 'FAMILY'
+            : hasPaidAccess(result)
               ? 'Pagamento confirmado. Seu plano Família está ativo.'
               : 'Ainda não há pagamento aprovado para um período vigente. Você pode tentar atualizar novamente em alguns instantes.'
         );
@@ -119,7 +130,7 @@ export function BillingScreen() {
             <section className="rounded-[28px] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 shadow-[0_8px_30px_rgba(4,39,58,0.04)] dark:shadow-none space-y-3">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <h2 className="text-xl font-extrabold text-[#04273A] dark:text-white">
-                  Plano atual: {billing.plan === 'FAMILY' ? 'Família' : 'Gratuito'}
+                  Plano atual: {inTrial ? 'Família em teste' : billing.plan === 'FAMILY' ? 'Família' : 'Gratuito'}
                 </h2>
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold ${
@@ -128,11 +139,16 @@ export function BillingScreen() {
                       : 'bg-[#F4F7FA] dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  {billing.plan === 'FAMILY' ? 'Ativo' : 'Básico'}
+                  {inTrial ? (trialDays === 1 ? 'Falta 1 dia' : `Faltam ${trialDays} dias`) : billing.plan === 'FAMILY' ? 'Ativo' : 'Básico'}
                 </span>
               </div>
 
-              {billing.paidUntil && (
+              {inTrial && (
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Ao fim do bônus, sua família volta ao plano Gratuito se você não contratar uma assinatura.
+                </p>
+              )}
+              {!inTrial && billing.paidUntil && (
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                   Acesso pago até {new Date(billing.paidUntil).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' })}.
                 </p>
@@ -216,7 +232,7 @@ export function BillingScreen() {
                   </span>
                 </p>
                 {admin &&
-                  billing.plan === 'FREE' &&
+                  (billing.plan === 'FREE' || inTrial) &&
                   (!billing.hasSubscription || ['pending', 'cancelled'].includes(billing.status)) && (
                     <Button
                       disabled={busy}

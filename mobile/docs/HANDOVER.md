@@ -7,6 +7,7 @@ Este documento descreve o estado atual do aplicativo nativo **AgendaMed** (`mobi
 ## 1. Estado Atual do Repositório
 
 - **Bônus no Android:** o Perfil exibe os dias restantes do teste do plano Família e consulta o status ao abrir, voltar ao app ou abrir os detalhes. Após o vencimento, o administrador recebe orientação em texto para assinar na web com a mesma conta. Pendente de validação em aparelho e publicação no próximo AAB.
+- **Adesão durante o bônus:** a página web oferece o checkout ao administrador durante o teste. A mudança ainda precisa ser publicada e o fluxo do Mercado Pago, homologado. Os avisos por e-mail continuam planejados.
 
 - **Digitação de horários:** medicamentos e consultas usam campos separados para hora e minutos. Ao digitar dois dígitos válidos, o foco passa aos minutos. Se o usuário deixar os minutos vazios, o formulário salva com `00`. O formato enviado à API continua `HH:mm`. Validar a troca de foco no teclado Android antes de publicar o próximo AAB.
 
