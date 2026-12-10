@@ -10,6 +10,8 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 - O Perfil Android distingue o bônus do plano pago vigente, mostra a contagem de dias e informa o retorno ao Gratuito sem cobrança. Após o vencimento, o administrador recebe orientação para assinar na web. O código ainda precisa ser publicado em um novo AAB.
 - Os dois avisos por e-mail, um antes do vencimento e outro no vencimento, estão planejados em [Monetização](MONETIZACAO.md). A página web de assinatura passou a oferecer adesão ao titular durante o bônus. Ainda falta publicar e homologar o checkout antes de ativar os avisos.
+- A adesão foi publicada em staging, onde o início do checkout retornou HTTP 502. A consulta de assinaturas com a credencial local respondeu HTTP 200. Foi adicionado diagnóstico para registrar a operação, o status HTTP e o identificador da requisição do Mercado Pago no Cloud Run. Falta publicar o diagnóstico e repetir o teste em staging.
+- O responsável pelo AgendaMed relata que já conseguiu usar o checkout com uma conta de teste do Mercado Pago. A configuração usada nesse teste não foi registrada. Não há confirmação de ativação das credenciais e do webhook de produção nem de uma cobrança real reconhecida pelo AgendaMed. A causa do erro atual em staging ainda precisa ser confirmada.
 
 ### Digitação de horários na web e no Android
 

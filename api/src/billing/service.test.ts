@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BillingService } from './service';
-import { MercadoPago, validateSubscription, checkoutUrl } from './mercadopago';
+import { MercadoPago, MercadoPagoRequestError, validateSubscription, checkoutUrl } from './mercadopago';
 import type { prisma } from '../DB/prisma.config';
 
 const subscription = { id: 'sub-a', external_reference: 'ref-a', status: 'authorized', auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: 19.90, currency_id: 'BRL' } };
@@ -40,11 +40,17 @@ test('cliente Mercado Pago usa host fixo, não vaza erro técnico nem token', as
   const transport: typeof fetch = async (input, options) => {
     assert.equal(input, 'https://api.mercadopago.com/preapproval/sub-a');
     assert.equal(options?.method, 'GET');
-    return new Response('{"secret":"sensitive"}', { status: 400 });
+    return new Response('{"secret":"sensitive"}', { status: 400, headers: { 'x-request-id': 'mp-test-123' } });
   };
   const provider = new MercadoPago('test-token', transport);
   await assert.rejects(provider.getSubscription('sub-a'), error => {
-    assert.ok(error instanceof Error); assert.ok(!error.message.includes('sensitive')); return true;
+    assert.ok(error instanceof MercadoPagoRequestError);
+    assert.equal(error.operation, 'GET /preapproval');
+    assert.equal(error.providerStatus, 400);
+    assert.equal(error.providerRequestId, 'mp-test-123');
+    assert.ok(!JSON.stringify(error).includes('sub-a'));
+    assert.ok(!error.message.includes('sensitive'));
+    return true;
   });
 });
 

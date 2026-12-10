@@ -7,6 +7,13 @@ export interface Invoice {
   id: number; preapproval_id: string; debit_date: string;
   payment?: { id: number; status: string };
 }
+
+export class MercadoPagoRequestError extends BillingError {
+  constructor(readonly operation: string, readonly providerStatus: number, readonly providerRequestId?: string) {
+    super('O Mercado Pago não concluiu a solicitação. Confira sua conta de pagamento ou tente novamente.', 502, 'PAYMENT_PROVIDER_ERROR');
+  }
+}
+
 export class MercadoPago {
   constructor(private token = process.env.MP_ACCESS_TOKEN ?? '', private transport = fetch) {}
   async request<T>(path: string, method = 'GET', body?: unknown, key?: string): Promise<T> {
@@ -19,7 +26,12 @@ export class MercadoPago {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch { throw new BillingError('Não foi possível conectar ao Mercado Pago. Tente novamente.', 503, 'BILLING_UNAVAILABLE'); }
-    if (!response.ok) throw new BillingError('O Mercado Pago não concluiu a solicitação. Confira sua conta de pagamento ou tente novamente.', 502, 'PAYMENT_PROVIDER_ERROR');
+    if (!response.ok) {
+      const resource = path.startsWith('/preapproval/search?') ? 'preapproval/search' : path.split(/[/?]/)[1];
+      const requestId = response.headers.get('x-request-id');
+      const safeRequestId = requestId && /^[a-z0-9_-]{1,100}$/i.test(requestId) ? requestId : undefined;
+      throw new MercadoPagoRequestError(`${method} /${resource}`, response.status, safeRequestId);
+    }
     return response.json() as Promise<T>;
   }
   getSubscription(id: string) { return this.request<Subscription>(`/preapproval/${encodeURIComponent(id)}`); }

@@ -4,11 +4,19 @@ import { authMiddleware } from '../middlewares/auth.middleware';
 import { prisma } from '../DB/prisma.config';
 import { BillingService, billingService } from './service';
 import { BillingError, enabled, verifySignature } from './policy';
+import { MercadoPagoRequestError } from './mercadopago';
 
 export function registerBillingRoutes(app: FastifyInstance, service: BillingService = billingService, authenticate = authMiddleware) {
   app.register(async scoped => {
     scoped.addHook('preHandler', authenticate);
     scoped.setErrorHandler((error, request, reply) => {
+      if (error instanceof MercadoPagoRequestError) {
+        request.log.warn({
+          operation: error.operation,
+          providerStatus: error.providerStatus,
+          providerRequestId: error.providerRequestId,
+        }, 'Mercado Pago rejeitou a operação de assinatura');
+      }
       if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
       if (error instanceof z.ZodError) return reply.status(400).send({ error: error.issues[0].message });
       request.log.error({ message: 'Falha na operação de assinatura' });

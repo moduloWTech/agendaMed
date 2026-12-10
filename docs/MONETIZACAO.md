@@ -41,7 +41,7 @@ O banco atual não contém dados reais e pode ser usado nos testes, conforme dec
 7. Testar assinatura com comprador/cartão de teste aceitos pelo Mercado Pago. Conferir recebimento do webhook e clicar em “Atualizar situação do pagamento” no retorno. Não há liberação pelo parâmetro de retorno da URL.
 8. Verificar cancelamento, cobrança recusada e reembolso com notificações reais de homologação antes de habilitar pagamentos reais.
 
-Não há credenciais de Mercado Pago incluídas. Os testes automatizados usam respostas simuladas, sem pagamentos e sem banco real. A homologação ponta a ponta com a conta Mercado Pago permanece necessária.
+Não há credenciais de Mercado Pago versionadas. Os testes automatizados usam respostas simuladas, sem pagamentos e sem banco real. O responsável relata um teste anterior bem-sucedido com uma conta de teste do Mercado Pago. O ambiente, a configuração do webhook e a confirmação do período pago usados nesse teste não foram registrados. A reprodução desse fluxo em staging e a ativação das cobranças reais em produção permanecem pendentes de verificação.
 
 ## Pagamentos e permissões
 
