@@ -29,6 +29,7 @@ export interface BillingStatus {
   price: number;
   status: string;
   paidUntil: string | null;
+  trialUntil?: string | null;
   hasSubscription: boolean;
   storageLimitBytes: number;
   storageUsedBytes: number;

@@ -8,6 +8,7 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
+  AppState,
   Switch,
   Share,
 } from 'react-native';
@@ -69,6 +70,7 @@ export function ProfileScreen() {
     activePatient,
     setActivePatient,
     billingStatus,
+    refreshBilling,
     logout,
     updateUserPreferences,
     updateUserProfile,
@@ -81,6 +83,15 @@ export function ProfileScreen() {
 
   const isAdmin = user?.role === 'ADMIN';
   const isFreePlan = Boolean(billingStatus?.enabled && billingStatus?.plan === 'FREE');
+  const now = Date.now();
+  const trialUntil = Date.parse(billingStatus?.trialUntil ?? '');
+  const paidUntil = Date.parse(billingStatus?.paidUntil ?? '') || 0;
+  const trialDays = billingStatus?.plan === 'FAMILY' && trialUntil > now && paidUntil <= now
+    ? Math.ceil((trialUntil - now) / 86_400_000)
+    : 0;
+  const trialCountdown = trialDays === 1 ? 'Falta 1 dia' : `Faltam ${trialDays} dias`;
+  const trialExpired = isFreePlan && trialUntil <= now;
+  const planName = billingStatus?.plan === 'FAMILY' ? 'Plano Família' : 'Plano Gratuito';
 
   const [caregivers, setCaregivers] = useState<any[]>([]);
   const [feedback, setFeedback] = useState<{
@@ -143,6 +154,14 @@ export function ProfileScreen() {
   useEffect(() => {
     void loadCaregivers();
   }, [loadCaregivers]);
+
+  useEffect(() => {
+    void refreshBilling();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshBilling();
+    });
+    return () => subscription.remove();
+  }, [refreshBilling]);
 
   const formatPhone = (val: string) => {
     const raw = val.replace(/\D/g, '').slice(0, 11);
@@ -528,7 +547,10 @@ export function ProfileScreen() {
             <Text style={[styles.sectionLabel, { color: theme.textSubtle }]}>ASSINATURA</Text>
             <TouchableOpacity
               style={[styles.menuItem, { backgroundColor: theme.surface }]}
-              onPress={() => setPlanOpen(true)}
+              onPress={() => {
+                setPlanOpen(true);
+                void refreshBilling();
+              }}
             >
               <View style={styles.menuLeft}>
                 <View style={[styles.menuIconBox, { backgroundColor: theme.surfaceAlt }]}>
@@ -536,11 +558,13 @@ export function ProfileScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.menuTitle, { color: theme.text }]}>
-                    Plano {billingStatus.plan === 'FAMILY' ? 'Família Ativo' : 'Gratuito'}
+                    {trialDays > 0 ? 'Plano Família em teste' : billingStatus.plan === 'FAMILY' ? 'Plano Família Ativo' : planName}
                   </Text>
                   <Text style={[styles.menuSub, { color: theme.textSubtle }]}>
-                    {(billingStatus.storageUsedBytes / 1024 / 1024).toFixed(1)} MB de{' '}
-                    {Math.round(billingStatus.storageLimitBytes / 1024 / 1024)} MB usados • Ver detalhes
+                    {trialDays > 0 ? trialCountdown : trialExpired ? 'Bônus encerrado • Ver detalhes' : (
+                      <>{(billingStatus.storageUsedBytes / 1024 / 1024).toFixed(1)} MB de{' '}
+                        {Math.round(billingStatus.storageLimitBytes / 1024 / 1024)} MB usados • Ver detalhes</>
+                    )}
                   </Text>
                 </View>
               </View>
@@ -1160,13 +1184,24 @@ export function ProfileScreen() {
           >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
-                Plano {billingStatus?.plan === 'FAMILY' ? 'Família' : 'Gratuito'}
+                {trialDays > 0 ? 'Plano Família em teste' : planName}
               </Text>
               <TouchableOpacity onPress={() => setPlanOpen(false)}>
                 <X size={22} color={theme.textMuted} />
               </TouchableOpacity>
             </View>
 
+            {trialDays > 0 && (
+              <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 20 }}>
+                {trialCountdown}. Ao fim do bônus, sua família volta ao plano Gratuito sem cobrança.
+              </Text>
+            )}
+            {trialExpired && (
+              <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 20 }}>
+                Seu bônus terminou e sua família voltou ao plano Gratuito sem cobrança.
+                {isAdmin && ' Para assinar o plano Família, abra a versão web do AgendaMed no navegador e entre com a mesma conta.'}
+              </Text>
+            )}
             <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 20 }}>
               {billingStatus?.plan === 'FAMILY'
                 ? 'Sua família tem acesso completo a cuidadores ilimitados, histórico completo, relatórios em PDF e 100 MB no cofre de documentos.'

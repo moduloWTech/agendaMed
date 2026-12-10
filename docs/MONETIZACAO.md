@@ -63,6 +63,14 @@ Não há credenciais de Mercado Pago incluídas. Os testes automatizados usam re
 - Para habilitar cobranças reais, configurar credenciais de produção, segredo de webhook de produção e MP_LIVE_MODE=true, após homologação e autorização do responsável.
 - Desativar BILLING_ENABLED remove os limites, mas **não cancela assinaturas nem cobranças no Mercado Pago**. Para suspender apenas novas adesões ao gratuito, desativar BILLING_ENROLL_NEW_TENANTS. Uma reversão de deploy exige acompanhar as assinaturas já existentes.
 
+## Plano para e-mails de vencimento do bônus
+
+1. **Validar a adesão na web.** Exibir a contratação durante os 15 dias para o administrador. Testar login, acesso à página de assinatura, checkout e confirmação do pagamento em staging antes de habilitar o envio. O e-mail leva à página de assinatura do AgendaMed, onde o titular decide se quer iniciar o checkout.
+2. **Agendar dois avisos.** Usar `trialUntil` para enviar um aviso até 24 horas antes do fim do bônus e outro no vencimento. O Cloud Scheduler chama uma rota protegida da API, mesmo que o titular não abra o app. A sequência termina no aviso de vencimento.
+3. **Selecionar e registrar os envios.** Usar o e-mail do titular atual e uma chave única composta por família, data de vencimento e etapa. Registrar status, tentativas, data de envio e identificador do provedor. Revalidar a elegibilidade antes de cada envio e encerrar a sequência após confirmar a assinatura. Em caso de atraso, enviar somente o aviso que ainda corresponde ao prazo atual.
+4. **Configurar a entrega.** Escolher um provedor e validar o domínio remetente. Manter as credenciais no ambiente da API, tratar falhas temporárias com novas tentativas limitadas e interromper mensagens para endereços inválidos ou descadastrados. As mensagens não incluem nomes de pacientes, medicamentos ou outros dados de saúde.
+5. **Homologar e ativar.** Simular os dois marcos com contas de teste e validar chamadas repetidas ou simultâneas, atraso do agendamento, falha do provedor e contratação entre as etapas. Acompanhar envios, falhas e duplicatas antes de liberar para produção.
+
 ## Validação local
 
 API: `npm test`, `npm run build`, `npx tsc --noEmit --ignoreDeprecations 6.0`, `npx prisma validate`.

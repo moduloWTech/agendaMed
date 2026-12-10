@@ -6,6 +6,8 @@ Este documento descreve o estado atual do aplicativo nativo **AgendaMed** (`mobi
 
 ## 1. Estado Atual do Repositório
 
+- **Bônus no Android:** o Perfil exibe os dias restantes do teste do plano Família e consulta o status ao abrir, voltar ao app ou abrir os detalhes. Após o vencimento, o administrador recebe orientação em texto para assinar na web com a mesma conta. Pendente de validação em aparelho e publicação no próximo AAB.
+
 - **Digitação de horários:** medicamentos e consultas usam campos separados para hora e minutos. Ao digitar dois dígitos válidos, o foco passa aos minutos. Se o usuário deixar os minutos vazios, o formulário salva com `00`. O formato enviado à API continua `HH:mm`. Validar a troca de foco no teclado Android antes de publicar o próximo AAB.
 
 - **Restauração de sessão:** o Android chama `GET /api/auth/me` ao reabrir. A API respondia HTTP 404 na versão publicada e o app descartava o token. A rota foi implementada no backend. Após a publicação, validar reabertura a frio e entrega de um lembrete usando o AAB atual.

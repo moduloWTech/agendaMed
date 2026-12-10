@@ -6,6 +6,11 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 1. O que já foi feito (Concluído) ✅
 
+### Bônus do plano Família no Android
+
+- O Perfil Android distingue o bônus do plano pago vigente, mostra a contagem de dias e informa o retorno ao Gratuito sem cobrança. Após o vencimento, o administrador recebe orientação para assinar na web. O código ainda precisa ser publicado em um novo AAB.
+- Os dois avisos por e-mail, um antes do vencimento e outro no vencimento, estão planejados em [Monetização](MONETIZACAO.md). O envio depende da validação da adesão na web durante o bônus.
+
 ### Digitação de horários na web e no Android
 
 - Os formulários de medicamentos e consultas usam dois campos, hora e minutos. O foco avança após dois dígitos válidos, e os minutos omitidos assumem `00` no salvamento. As entradas inválidas mostram uma mensagem antes do envio.
