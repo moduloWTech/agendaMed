@@ -6,6 +6,13 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 1. O que já foi feito (Concluído) ✅
 
+### Adequação à LGPD — Fase 1 (Consentimento Explícito e Rastreável)
+
+- Adicionados 5 campos de consentimento LGPD no modelo `User` (`termsAcceptedAt`, `termsVersion`, `privacyAcceptedAt`, `privacyVersion`, `healthDataConsentAt`) via migração `20261212195500_add_lgpd_consent_fields`, já aplicada nos bancos de `staging` e `production`.
+- API atualizada para exigir consentimento explícito no cadastro (`/api/auth/register`) e no aceite de convite (`/api/auth/accept-invite`), além da nova rota autenticada `POST /api/users/me/consent` para usuários existentes/Google OAuth e cobertura de testes em `auth.consent.test.ts` (52/52 testes passando).
+- Web (`frontend/`) e Mobile (`mobile/`) atualizados com checkbox explícito de consentimento (Termos, Privacidade e dados sensíveis de saúde — Art. 11) e modal de confirmação para contas anteriores sem consentimento registrado (40/40 testes Web + build limpo + `tsc --noEmit` Mobile sem erros).
+- Plano completo de adequação documentado em [PLANO_ADEQUACAO_LGPD.md](PLANO_ADEQUACAO_LGPD.md).
+
 ### Landing Page Pública do Programa Beta (`/beta`)
 
 - Implementada a rota pública `/beta` no `frontend/` (`BetaLandingScreen.tsx`, `betaLinks.ts` e registro em `main.tsx` antes do `AuthProvider`), acessível sem login e preservada ao recarregar a página.

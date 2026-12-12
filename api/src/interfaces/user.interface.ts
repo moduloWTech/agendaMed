@@ -8,6 +8,11 @@ export interface IUserCreate {
   patientId?: string;
   tenantId?: string;
   passwordHash?: string;
+  termsAcceptedAt?: Date | null;
+  termsVersion?: string | null;
+  privacyAcceptedAt?: Date | null;
+  privacyVersion?: string | null;
+  healthDataConsentAt?: Date | null;
 }
 
 export interface IUserUpdate {
@@ -19,6 +24,11 @@ export interface IUserUpdate {
   defaultAlertAdvance?: string;
   syncGoogle?: boolean;
   darkMode?: boolean;
+  termsAcceptedAt?: Date | null;
+  termsVersion?: string | null;
+  privacyAcceptedAt?: Date | null;
+  privacyVersion?: string | null;
+  healthDataConsentAt?: Date | null;
 }
 
 export interface IUserRepository {

@@ -10,11 +10,12 @@ import { VaultScreen } from './screens/VaultScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { AppointmentsScreen } from './screens/AppointmentsScreen';
 import { AuthLayout } from './components/layout/AuthLayout';
+import { LgpdConsentModal } from './components/legal/LgpdConsentModal';
 import { useAuth } from './contexts/AuthContext';
 import { api } from './services/api';
 
 export default function App() {
-  const { isAuthenticated, activePatient, isLoading, logout, billingRestricted } = useAuth();
+  const { user, isAuthenticated, activePatient, isLoading, logout, billingRestricted, recordLgpdConsent } = useAuth();
   const [activeTab, setActiveTab] = useState<'agenda' | 'consultas' | 'cofre' | 'perfil'>('agenda');
   const [initialSplash, setInitialSplash] = useState(true);
   const [vaultLocked, setVaultLocked] = useState(false);
@@ -52,6 +53,9 @@ export default function App() {
   }
 
   if (isAuthenticated) {
+    if (user && !user.healthDataConsentAt) {
+      return <LgpdConsentModal onAccept={recordLgpdConsent} onLogout={logout} />;
+    }
     if (window.location.pathname === '/assinatura' || billingRestricted) return <BillingScreen />;
     if (!activePatient) {
       return <PatientSetupScreen />;

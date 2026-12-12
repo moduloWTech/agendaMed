@@ -178,6 +178,38 @@ export class UserUseCase {
     }
   }
 
+  async recordConsent(userId: string, data: any): Promise<User> {
+    const { CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION } = await import('../config/legal');
+    const schema = z.object({
+      acceptedTerms: z.literal(true, {
+        error: 'É necessário aceitar os Termos de Uso.',
+      }),
+      acceptedPrivacy: z.literal(true, {
+        error: 'É necessário aceitar a Política de Privacidade.',
+      }),
+      acceptedHealthData: z.literal(true, {
+        error: 'É necessário autorizar o tratamento de dados sensíveis de saúde (LGPD).',
+      }),
+      termsVersion: z.string().optional(),
+      privacyVersion: z.string().optional(),
+    });
+
+    const parsed = schema.parse(data);
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      throw new Error('Usuário não encontrado.');
+    }
+
+    const now = new Date();
+    return await this.userRepository.update(userId, {
+      termsAcceptedAt: now,
+      termsVersion: parsed.termsVersion || CURRENT_TERMS_VERSION,
+      privacyAcceptedAt: now,
+      privacyVersion: parsed.privacyVersion || CURRENT_PRIVACY_VERSION,
+      healthDataConsentAt: now,
+    });
+  }
+
   async updatePreferences(id: string, data: any): Promise<User> {
     const schema = z.object({
       defaultIntensiveAlerts: z.boolean().optional(),

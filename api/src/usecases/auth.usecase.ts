@@ -8,6 +8,7 @@ import { IRegisterData, ILoginData, IAcceptInviteData } from '../types/auth.type
 import { OAuth2Client } from 'google-auth-library';
 import bcrypt from 'bcrypt';
 import { getRequiredEnv } from '../config/env';
+import { CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION } from '../config/legal';
 
 export class AuthUseCase {
   async getSessionUser(id: string, tenantId: string) {
@@ -24,6 +25,11 @@ export class AuthUseCase {
       darkMode: user.darkMode,
       defaultIntensiveAlerts: user.defaultIntensiveAlerts,
       defaultAlertAdvance: user.defaultAlertAdvance,
+      termsAcceptedAt: user.termsAcceptedAt,
+      termsVersion: user.termsVersion,
+      privacyAcceptedAt: user.privacyAcceptedAt,
+      privacyVersion: user.privacyVersion,
+      healthDataConsentAt: user.healthDataConsentAt,
     };
   }
   constructor(private userRepository: IUserRepository) {}
@@ -34,6 +40,17 @@ export class AuthUseCase {
       email: z.string().email('E-mail inválido'),
       phoneWhats: z.string().min(10, 'Telefone inválido'),
       password: z.string().min(6, 'A senha deve ter no mínimo 6 caracteres'),
+      acceptedTerms: z.literal(true, {
+        error: 'É necessário aceitar os Termos de Uso para criar sua conta.',
+      }),
+      acceptedPrivacy: z.literal(true, {
+        error: 'É necessário aceitar a Política de Privacidade para criar sua conta.',
+      }),
+      acceptedHealthData: z.literal(true, {
+        error: 'É necessário autorizar o tratamento de dados sensíveis de saúde (LGPD) para criar sua conta.',
+      }),
+      termsVersion: z.string().optional(),
+      privacyVersion: z.string().optional(),
     });
 
     const parsed = schema.parse(data);
@@ -46,6 +63,7 @@ export class AuthUseCase {
     if (existingUserByPhone) throw new Error('Telefone já cadastrado.');
 
     const passwordHash = await bcrypt.hash(parsed.password, 10);
+    const consentedAt = new Date();
 
     // B2C: Cria o Tenant (Conta) e o Usuário Admin
     const tenantName = `Família de ${parsed.name.split(' ')[0]}`;
@@ -55,7 +73,12 @@ export class AuthUseCase {
       name: parsed.name,
       email: parsed.email,
       phoneWhats: parsed.phoneWhats,
-      passwordHash: passwordHash
+      passwordHash: passwordHash,
+      termsAcceptedAt: consentedAt,
+      termsVersion: parsed.termsVersion || CURRENT_TERMS_VERSION,
+      privacyAcceptedAt: consentedAt,
+      privacyVersion: parsed.privacyVersion || CURRENT_PRIVACY_VERSION,
+      healthDataConsentAt: consentedAt,
     }, tenantName);
 
     const accessToken = jwt.sign(
@@ -160,6 +183,17 @@ export class AuthUseCase {
       email: z.string().email('E-mail inválido'),
       phoneWhats: z.string().min(10, 'Telefone inválido'),
       password: z.string().min(6, 'A senha deve ter no mínimo 6 caracteres'),
+      acceptedTerms: z.literal(true, {
+        error: 'É necessário aceitar os Termos de Uso para concluir o cadastro.',
+      }),
+      acceptedPrivacy: z.literal(true, {
+        error: 'É necessário aceitar a Política de Privacidade para concluir o cadastro.',
+      }),
+      acceptedHealthData: z.literal(true, {
+        error: 'É necessário autorizar o tratamento de dados sensíveis de saúde (LGPD) para concluir o cadastro.',
+      }),
+      termsVersion: z.string().optional(),
+      privacyVersion: z.string().optional(),
     });
 
     const parsed = schema.parse(data);
@@ -186,6 +220,7 @@ export class AuthUseCase {
     if (existingUserByPhone) throw new Error('Telefone já cadastrado.');
 
     const passwordHash = await bcrypt.hash(parsed.password, 10);
+    const consentedAt = new Date();
 
     // Cria o usuário Cuidador atrelado ao Tenant do convite
     const user = await this.userRepository.create({
@@ -195,7 +230,12 @@ export class AuthUseCase {
       passwordHash: passwordHash,
       role: 'CARE_GIVER',
       tenantId: inviteData.tenantId,
-      patientId: inviteData.patientId
+      patientId: inviteData.patientId,
+      termsAcceptedAt: consentedAt,
+      termsVersion: parsed.termsVersion || CURRENT_TERMS_VERSION,
+      privacyAcceptedAt: consentedAt,
+      privacyVersion: parsed.privacyVersion || CURRENT_PRIVACY_VERSION,
+      healthDataConsentAt: consentedAt,
     });
 
     const accessToken = jwt.sign(

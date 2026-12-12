@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
+import { LgpdConsentCheckbox } from '../components/legal/LgpdConsentCheckbox';
 // import { useAuth } from '../contexts/AuthContext';
 import { api } from '../services/api';
 
@@ -11,6 +12,7 @@ export function InviteAcceptScreen() {
   const [email, setEmail] = useState('');
   const [phoneWhats, setPhoneWhats] = useState('');
   const [password, setPassword] = useState('');
+  const [lgpdAccepted, setLgpdAccepted] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -30,6 +32,10 @@ export function InviteAcceptScreen() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
+    if (!lgpdAccepted) {
+      setError('É necessário aceitar os Termos de Uso, a Política de Privacidade e o tratamento de dados de saúde (LGPD).');
+      return;
+    }
 
     setIsLoading(true);
     setError('');
@@ -40,7 +46,10 @@ export function InviteAcceptScreen() {
         name,
         email,
         phoneWhats,
-        password
+        password,
+        acceptedTerms: true,
+        acceptedPrivacy: true,
+        acceptedHealthData: true,
       });
 
       if (data && data.accessToken) {
@@ -121,6 +130,15 @@ export function InviteAcceptScreen() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+            />
+
+            <LgpdConsentCheckbox
+              id="invite-lgpd-consent"
+              checked={lgpdAccepted}
+              onChange={(checked) => {
+                setLgpdAccepted(checked);
+                if (checked) setError('');
+              }}
             />
 
             {error && (

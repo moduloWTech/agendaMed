@@ -18,6 +18,11 @@ export class UserRepository implements IUserRepository {
     if (data.passwordHash) {
       payload.passwordHash = data.passwordHash;
     }
+    if (data.termsAcceptedAt !== undefined) payload.termsAcceptedAt = data.termsAcceptedAt;
+    if (data.termsVersion !== undefined) payload.termsVersion = data.termsVersion;
+    if (data.privacyAcceptedAt !== undefined) payload.privacyAcceptedAt = data.privacyAcceptedAt;
+    if (data.privacyVersion !== undefined) payload.privacyVersion = data.privacyVersion;
+    if (data.healthDataConsentAt !== undefined) payload.healthDataConsentAt = data.healthDataConsentAt;
     if (data.patientId) {
       payload.patients = {
         connect: { id: data.patientId }
@@ -89,6 +94,11 @@ export class UserRepository implements IUserRepository {
           phoneWhats: userData.phoneWhats,
           passwordHash: userData.passwordHash,
           role: 'ADMIN',
+          termsAcceptedAt: userData.termsAcceptedAt ?? null,
+          termsVersion: userData.termsVersion ?? null,
+          privacyAcceptedAt: userData.privacyAcceptedAt ?? null,
+          privacyVersion: userData.privacyVersion ?? null,
+          healthDataConsentAt: userData.healthDataConsentAt ?? null,
         }
       });
 

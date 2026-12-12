@@ -15,10 +15,11 @@ import { VaultScreen } from './src/screens/VaultScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { FloatingPillNav, type TabKey } from './src/components/layout/FloatingPillNav';
 import { FeedbackModal } from './src/components/ui/FeedbackModal';
+import { LgpdConsentModal } from './src/components/ui/LgpdConsentModal';
 import { requestNotificationPermissions } from './src/services/notifications';
 
 function MainRouter() {
-  const { isAuthenticated, activePatient, isLoading, vaultLocked, theme } = useAuth();
+  const { user, isAuthenticated, activePatient, isLoading, vaultLocked, theme, recordLgpdConsent, logout } = useAuth();
   const [initialSplash, setInitialSplash] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [openSheetImmediately, setOpenSheetImmediately] = useState(false);
@@ -76,6 +77,10 @@ function MainRouter() {
         onShowOnboarding={() => setShowOnboarding(true)}
       />
     );
+  }
+
+  if (user && !user.healthDataConsentAt) {
+    return <LgpdConsentModal theme={theme} onAccept={recordLgpdConsent} onLogout={logout} />;
   }
 
   if (!activePatient) {

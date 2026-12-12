@@ -42,6 +42,13 @@ model User {
   defaultAlertAdvance    String              @default("24h")
   syncGoogle             Boolean             @default(false)
   darkMode               Boolean             @default(false)
+
+  // Consentimento LGPD (Arts. 7º, 8º e 11)
+  termsAcceptedAt        DateTime?
+  termsVersion           String?
+  privacyAcceptedAt      DateTime?
+  privacyVersion         String?
+  healthDataConsentAt    DateTime?
 }
 
 model Patient {

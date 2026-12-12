@@ -91,6 +91,32 @@ export class UserRouter {
       }
     });
 
+    // ROTA: Registrar Consentimento LGPD do usuário autenticado (Protegida)
+    app.post('/api/users/me/consent', { preHandler: [authMiddleware] }, async (request: any, reply) => {
+      try {
+        const userId = request.user?.id || request.user?.userId;
+        if (!userId) {
+          return reply.status(401).send({ error: 'Sessão inválida.' });
+        }
+        const updated = await this.userUseCase.recordConsent(userId, request.body);
+        return reply.status(200).send({
+          termsAcceptedAt: updated.termsAcceptedAt,
+          termsVersion: updated.termsVersion,
+          privacyAcceptedAt: updated.privacyAcceptedAt,
+          privacyVersion: updated.privacyVersion,
+          healthDataConsentAt: updated.healthDataConsentAt,
+        });
+      } catch (error: any) {
+        app.log.error(error);
+        const statusCode = error.name === 'ZodError' ? 400 : error.message?.includes('não encontrado') ? 404 : 400;
+        const message =
+          error.name === 'ZodError' && Array.isArray(error.issues) && error.issues[0]?.message
+            ? error.issues[0].message
+            : error.message || 'Não foi possível registrar o consentimento.';
+        return reply.status(statusCode).send({ error: message });
+      }
+    });
+
     // ROTA: Excluir a própria conta (LGPD - Protegida)
     app.delete('/api/users/me', { preHandler: [authMiddleware] }, async (request: any, reply) => {
       try {

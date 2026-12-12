@@ -14,6 +14,11 @@ export interface User {
   darkMode?: boolean;
   defaultIntensiveAlerts?: boolean;
   defaultAlertAdvance?: string;
+  termsAcceptedAt?: string | null;
+  termsVersion?: string | null;
+  privacyAcceptedAt?: string | null;
+  privacyVersion?: string | null;
+  healthDataConsentAt?: string | null;
 }
 
 export interface Patient {
@@ -40,6 +45,9 @@ interface RegisterData {
   email: string;
   phoneWhats: string;
   password: string;
+  acceptedTerms: boolean;
+  acceptedPrivacy: boolean;
+  acceptedHealthData: boolean;
 }
 
 interface AuthContextType {
@@ -53,6 +61,7 @@ interface AuthContextType {
   theme: ThemePalette;
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
+  recordLgpdConsent: () => Promise<void>;
   loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => Promise<void>;
   setActivePatient: (patient: Patient | null) => void;
@@ -197,6 +206,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       billingStatus?.plan === 'FREE'
   );
 
+  const recordLgpdConsent = async () => {
+    const consent = await api.post('/api/users/me/consent', {
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      acceptedHealthData: true,
+    });
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            termsAcceptedAt: consent?.termsAcceptedAt ?? new Date().toISOString(),
+            termsVersion: consent?.termsVersion ?? null,
+            privacyAcceptedAt: consent?.privacyAcceptedAt ?? new Date().toISOString(),
+            privacyVersion: consent?.privacyVersion ?? null,
+            healthDataConsentAt: consent?.healthDataConsentAt ?? new Date().toISOString(),
+          }
+        : prev
+    );
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -210,6 +239,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         theme,
         login,
         register,
+        recordLgpdConsent,
         loginWithGoogle,
         logout,
         setActivePatient,

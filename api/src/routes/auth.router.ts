@@ -31,7 +31,11 @@ export class AuthRouter {
         if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 409;
-        return reply.status(statusCode).send({ error: error.message });
+        const message =
+          error.name === 'ZodError' && Array.isArray(error.issues) && error.issues[0]?.message
+            ? error.issues[0].message
+            : error.message;
+        return reply.status(statusCode).send({ error: message });
       }
     });
 
@@ -72,7 +76,11 @@ export class AuthRouter {
         if (error instanceof BillingError) return reply.status(error.statusCode).send({ error: error.message, code: error.code });
         app.log.error(error);
         const statusCode = error.name === 'ZodError' ? 400 : 409;
-        return reply.status(statusCode).send({ error: error.message });
+        const message =
+          error.name === 'ZodError' && Array.isArray(error.issues) && error.issues[0]?.message
+            ? error.issues[0].message
+            : error.message;
+        return reply.status(statusCode).send({ error: message });
       }
     });
 

@@ -81,14 +81,16 @@ describe('MobileAuthWizard', () => {
     const step2NextBtn = screen.getByRole('button', { name: /Continuar/i });
     fireEvent.click(step2NextBtn);
 
-    // Step 3: Email and Password
+    // Step 3: Email, Password and LGPD Consent
     expect(screen.getByRole('heading', { name: /Como você vai acessar\?/i })).toBeInTheDocument();
     const emailInput = screen.getByPlaceholderText('seu@email.com');
     const passwordInput = screen.getByPlaceholderText(/Mínimo 6 caracteres/i);
+    const consentCheckbox = screen.getByRole('checkbox');
     const registerSubmitBtn = screen.getByRole('button', { name: /Concluir Cadastro/i });
 
     fireEvent.change(emailInput, { target: { value: 'maria@cuidados.com' } });
     fireEvent.change(passwordInput, { target: { value: 'segredo123' } });
+    fireEvent.click(consentCheckbox);
     fireEvent.click(registerSubmitBtn);
 
     await waitFor(() => {
@@ -96,7 +98,10 @@ describe('MobileAuthWizard', () => {
         name: 'Maria Cuidadora',
         email: 'maria@cuidados.com',
         phoneWhats: '11987654321',
-        password: 'segredo123'
+        password: 'segredo123',
+        acceptedTerms: true,
+        acceptedPrivacy: true,
+        acceptedHealthData: true,
       });
     });
   });

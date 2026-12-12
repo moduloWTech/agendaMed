@@ -13,6 +13,7 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -28,6 +29,7 @@ import {
   EyeOff,
   Phone,
   Sparkles,
+  Check,
   CheckCircle2,
 } from 'lucide-react-native';
 import { LegalLinks } from '../components/ui/LegalLinks';
@@ -65,6 +67,7 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [lgpdAccepted, setLgpdAccepted] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -146,6 +149,10 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
 
   const handleRegister = async () => {
     if (!name.trim() || phoneWhats.length < 10 || !email.trim() || password.length < 6) return;
+    if (!lgpdAccepted) {
+      setErrorMsg('É necessário aceitar os Termos de Uso, a Política de Privacidade e o tratamento de dados sensíveis de saúde (LGPD).');
+      return;
+    }
     setIsLoading(true);
     setErrorMsg('');
     try {
@@ -154,6 +161,9 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
         email: email.trim(),
         phoneWhats,
         password,
+        acceptedTerms: true,
+        acceptedPrivacy: true,
+        acceptedHealthData: true,
       });
     } catch (err: any) {
       setErrorMsg(err?.message || 'Falha ao criar conta. Verifique os dados informados.');
@@ -557,6 +567,67 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
                           </View>
                         </View>
 
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={() => {
+                            setLgpdAccepted((prev) => !prev);
+                            setErrorMsg('');
+                          }}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'flex-start',
+                            gap: 10,
+                            padding: 12,
+                            borderRadius: 14,
+                            borderWidth: 1,
+                            borderColor: lgpdAccepted ? '#135E70' : theme.border,
+                            backgroundColor: theme.isDark ? '#162230' : '#F8FAFC',
+                            marginTop: 8,
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: 20,
+                              height: 20,
+                              borderRadius: 6,
+                              borderWidth: 2,
+                              borderColor: lgpdAccepted ? '#135E70' : '#94A3B8',
+                              backgroundColor: lgpdAccepted ? '#135E70' : 'transparent',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              marginTop: 2,
+                            }}
+                          >
+                            {lgpdAccepted && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
+                          </View>
+                          <Text style={{ flex: 1, fontSize: 12, lineHeight: 17, color: theme.textMuted }}>
+                            Li e concordo com os{' '}
+                            <Text
+                              style={{ color: '#135E70', fontWeight: '700', textDecorationLine: 'underline' }}
+                              onPress={() =>
+                                void Linking.openURL(
+                                  `${(process.env.EXPO_PUBLIC_WEB_URL || 'https://agendamed.mwtechnology.com.br').replace(/\/$/, '')}/termos`
+                                )
+                              }
+                            >
+                              Termos de Uso
+                            </Text>{' '}
+                            e a{' '}
+                            <Text
+                              style={{ color: '#135E70', fontWeight: '700', textDecorationLine: 'underline' }}
+                              onPress={() =>
+                                void Linking.openURL(
+                                  `${(process.env.EXPO_PUBLIC_WEB_URL || 'https://agendamed.mwtechnology.com.br').replace(/\/$/, '')}/privacidade`
+                                )
+                              }
+                            >
+                              Política de Privacidade
+                            </Text>
+                            , e autorizo o tratamento de{' '}
+                            <Text style={{ fontWeight: '700', color: theme.text }}>dados sensíveis de saúde</Text> (LGPD, Art. 11).
+                          </Text>
+                        </TouchableOpacity>
+
                         {!!errorMsg && (
                           <View style={styles.errorBox}>
                             <Text style={styles.errorText}>{errorMsg}</Text>
@@ -567,9 +638,9 @@ export function AuthScreen({ onShowOnboarding, initialSheetOpen = false }: AuthS
                           style={[
                             styles.submitBtn,
                             { backgroundColor: theme.isDark ? '#CBE6EB' : '#04273A' },
-                            (isLoading || !email || password.length < 6) && styles.disabledBtn,
+                            (isLoading || !email || password.length < 6 || !lgpdAccepted) && styles.disabledBtn,
                           ]}
-                          disabled={isLoading || !email || password.length < 6}
+                          disabled={isLoading || !email || password.length < 6 || !lgpdAccepted}
                           onPress={() => void handleRegister()}
                         >
                           {isLoading ? (

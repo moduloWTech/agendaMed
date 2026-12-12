@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { LgpdConsentCheckbox } from '../legal/LgpdConsentCheckbox';
 import { GoogleLogin } from '@react-oauth/google';
 import logoImg from '../../assets/logo.png';
 
@@ -38,6 +39,7 @@ export function MobileAuthWizard({
   const [phoneWhats, setPhoneWhats] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [lgpdAccepted, setLgpdAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // Status & Feedback
@@ -89,11 +91,23 @@ export function MobileAuthWizard({
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !phoneWhats || !email || !password) return;
+    if (!lgpdAccepted) {
+      setErrorMsg('É necessário aceitar os Termos de Uso, a Política de Privacidade e o tratamento de dados sensíveis de saúde (LGPD).');
+      return;
+    }
     setIsLoading(true);
     setErrorMsg('');
 
     try {
-      await register({ name, email, phoneWhats, password });
+      await register({
+        name,
+        email,
+        phoneWhats,
+        password,
+        acceptedTerms: true,
+        acceptedPrivacy: true,
+        acceptedHealthData: true,
+      });
     } catch (err: any) {
       setErrorMsg(err.message || 'Falha ao criar conta. Verifique os dados informados.');
     } finally {
@@ -586,6 +600,15 @@ export function MobileAuthWizard({
                           </div>
                         </div>
 
+                        <LgpdConsentCheckbox
+                          id="mobile-wizard-lgpd-consent"
+                          checked={lgpdAccepted}
+                          onChange={(checked) => {
+                            setLgpdAccepted(checked);
+                            if (checked) setErrorMsg('');
+                          }}
+                        />
+
                         {errorMsg && (
                           <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 text-xs text-left leading-relaxed font-medium">
                             {errorMsg}
@@ -594,7 +617,7 @@ export function MobileAuthWizard({
 
                         <button
                           type="submit"
-                          disabled={isLoading || !email || password.length < 6}
+                          disabled={isLoading || !email || password.length < 6 || !lgpdAccepted}
                           className="w-full mt-2 py-4 rounded-full bg-[#04273A] dark:bg-[#CBE6EB] hover:bg-[#175C7A] dark:hover:bg-white active:scale-[0.98] text-white dark:text-[#04273A] font-bold text-sm shadow-lg shadow-[#04273A]/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                         >
                           {isLoading ? (

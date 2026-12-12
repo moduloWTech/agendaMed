@@ -12,6 +12,11 @@ interface User {
   defaultAlertAdvance?: string;
   syncGoogle?: boolean;
   darkMode?: boolean;
+  termsAcceptedAt?: string | null;
+  termsVersion?: string | null;
+  privacyAcceptedAt?: string | null;
+  privacyVersion?: string | null;
+  healthDataConsentAt?: string | null;
 }
 
 interface Patient {
@@ -25,7 +30,16 @@ interface AuthContextData {
   isAuthenticated: boolean;
   login: (email: string, password?: string) => Promise<void>;
   loginWithGoogle: (credential: string) => Promise<void>;
-  register: (data: { name: string, email: string, phoneWhats: string, password?: string }) => Promise<void>;
+  register: (data: {
+    name: string;
+    email: string;
+    phoneWhats: string;
+    password?: string;
+    acceptedTerms?: boolean;
+    acceptedPrivacy?: boolean;
+    acceptedHealthData?: boolean;
+  }) => Promise<void>;
+  recordLgpdConsent: () => Promise<void>;
   logout: () => void;
   setActivePatient: (patient: Patient | null) => void;
   isLoading: boolean;
@@ -65,7 +79,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 defaultIntensiveAlerts: updatedUser.defaultIntensiveAlerts,
                 defaultAlertAdvance: updatedUser.defaultAlertAdvance,
                 syncGoogle: updatedUser.syncGoogle,
-                darkMode: updatedUser.darkMode
+                darkMode: updatedUser.darkMode,
+                termsAcceptedAt: updatedUser.termsAcceptedAt ?? null,
+                termsVersion: updatedUser.termsVersion ?? null,
+                privacyAcceptedAt: updatedUser.privacyAcceptedAt ?? null,
+                privacyVersion: updatedUser.privacyVersion ?? null,
+                healthDataConsentAt: updatedUser.healthDataConsentAt ?? null,
               };
               setUser(u);
               localStorage.setItem('@agendaMed:user', JSON.stringify(u));
@@ -178,7 +197,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const register = async (data: { name: string, email: string, phoneWhats: string, password?: string }) => {
+  const register = async (data: {
+    name: string;
+    email: string;
+    phoneWhats: string;
+    password?: string;
+    acceptedTerms?: boolean;
+    acceptedPrivacy?: boolean;
+    acceptedHealthData?: boolean;
+  }) => {
     try {
       const response = await api.post('/api/auth/register', data);
       
@@ -212,8 +239,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const recordLgpdConsent = async () => {
+    const consent = await api.post('/api/users/me/consent', {
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      acceptedHealthData: true,
+    });
+    if (user) {
+      const updatedUser: User = {
+        ...user,
+        termsAcceptedAt: consent?.termsAcceptedAt ?? new Date().toISOString(),
+        termsVersion: consent?.termsVersion ?? null,
+        privacyAcceptedAt: consent?.privacyAcceptedAt ?? new Date().toISOString(),
+        privacyVersion: consent?.privacyVersion ?? null,
+        healthDataConsentAt: consent?.healthDataConsentAt ?? new Date().toISOString(),
+      };
+      setUser(updatedUser);
+      localStorage.setItem('@agendaMed:user', JSON.stringify(updatedUser));
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, activePatient, isAuthenticated: !!user, login, loginWithGoogle, register, logout, setActivePatient, isLoading, billingRestricted, updateUserPreferences }}>
+    <AuthContext.Provider value={{ user, activePatient, isAuthenticated: !!user, login, loginWithGoogle, register, recordLgpdConsent, logout, setActivePatient, isLoading, billingRestricted, updateUserPreferences }}>
       {children}
     </AuthContext.Provider>
   );
