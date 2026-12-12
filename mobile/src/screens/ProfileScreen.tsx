@@ -135,6 +135,28 @@ export function ProfileScreen() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [exportingData, setExportingData] = useState(false);
+
+  const handleExportMyData = async () => {
+    if (exportingData) return;
+    setExportingData(true);
+    try {
+      const payload = await api.get('/api/users/me/export');
+      await Share.share({
+        title: 'AgendaMed — Meus Dados (LGPD)',
+        message: JSON.stringify(payload, null, 2),
+      });
+    } catch (err: any) {
+      setFeedback({
+        visible: true,
+        type: 'error',
+        title: 'Erro ao exportar dados',
+        message: err?.message || 'Não foi possível exportar seus dados agora.',
+      });
+    } finally {
+      setExportingData(false);
+    }
+  };
 
   // Medical Report PDF Modal
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -726,6 +748,33 @@ export function ProfileScreen() {
           </View>
           <View style={[styles.arrowCircle, { backgroundColor: theme.canvas }]}>
             <ArrowUpRight size={15} color={theme.textMuted} />
+          </View>
+        </TouchableOpacity>
+
+        {/* Exportar Meus Dados (LGPD Art. 18, V) */}
+        <TouchableOpacity
+          style={[styles.menuItem, { backgroundColor: theme.surface, marginTop: 10 }]}
+          disabled={exportingData}
+          onPress={() => void handleExportMyData()}
+        >
+          <View style={styles.menuLeft}>
+            <View style={[styles.menuIconBox, { backgroundColor: 'rgba(19, 94, 112, 0.12)' }]}>
+              {exportingData ? (
+                <ActivityIndicator size="small" color="#135E70" />
+              ) : (
+                <ShieldCheck size={18} color="#135E70" />
+              )}
+            </View>
+            <View>
+              <Text style={[styles.menuTitle, { color: theme.text }]}>
+                {exportingData ? 'Exportando seus dados...' : 'Exportar Meus Dados (LGPD)'}
+              </Text>
+              <Text style={[styles.menuSub, { color: theme.textSubtle }]}>
+                {user?.privacyVersion
+                  ? `Cópia em JSON · Consentimento ${user.privacyVersion}`
+                  : 'Baixar ou compartilhar cópia completa (Art. 18)'}
+              </Text>
+            </View>
           </View>
         </TouchableOpacity>
 

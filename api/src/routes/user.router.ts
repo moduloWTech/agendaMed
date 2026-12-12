@@ -91,6 +91,23 @@ export class UserRouter {
       }
     });
 
+    // ROTA: Exportar dados pessoais do titular (LGPD Art. 18, V - Portabilidade - Protegida)
+    app.get('/api/users/me/export', { preHandler: [authMiddleware] }, async (request: any, reply) => {
+      try {
+        const userId = request.user?.id || request.user?.userId;
+        if (!userId) {
+          return reply.status(401).send({ error: 'Sessão inválida.' });
+        }
+        const exportPayload = await this.userUseCase.exportOwnData(userId);
+        reply.header('Content-Disposition', 'attachment; filename="agendamed-meus-dados-lgpd.json"');
+        return reply.status(200).send(exportPayload);
+      } catch (error: any) {
+        app.log.error(error);
+        const statusCode = error.message?.includes('não encontrado') ? 404 : 400;
+        return reply.status(statusCode).send({ error: error.message || 'Não foi possível exportar os dados.' });
+      }
+    });
+
     // ROTA: Registrar Consentimento LGPD do usuário autenticado (Protegida)
     app.post('/api/users/me/consent', { preHandler: [authMiddleware] }, async (request: any, reply) => {
       try {

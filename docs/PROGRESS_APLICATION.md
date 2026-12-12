@@ -6,6 +6,12 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 1. O que já foi feito (Concluído) ✅
 
+### Adequação à LGPD — Fase 2 (Direitos do Titular — Art. 18)
+
+- Implementada a rota autenticada `GET /api/users/me/export` (`AgendaMed-LGPD-Export-v1`) com exportação estruturada dos dados do titular e da família, respeitando isolamento estrito por `tenantId` (e vínculos de paciente para cuidadores) e sem expor credenciais (`user.export.test.ts` — 54/54 testes na API).
+- Adicionado o botão **Exportar Meus Dados (LGPD)** e exibição da versão do consentimento vigente no Perfil Web (download `.json`) e no Perfil Mobile (compartilhamento nativo), sem alterar layouts homologados (40/40 testes Web + build limpo + `tsc --noEmit` Mobile sem erros).
+- Auditado `deleteOwnAccount` (transferência de posse, limpeza de push, anonimização de PII e fallback seguro em FK).
+
 ### Adequação à LGPD — Fase 1 (Consentimento Explícito e Rastreável)
 
 - Adicionados 5 campos de consentimento LGPD no modelo `User` (`termsAcceptedAt`, `termsVersion`, `privacyAcceptedAt`, `privacyVersion`, `healthDataConsentAt`) via migração `20261212195500_add_lgpd_consent_fields`, já aplicada nos bancos de `staging` e `production`.

@@ -28,6 +28,7 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
   const { needRefresh } = usePwaUpdate();
   const [isUserDataModalOpen, setIsUserDataModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [isExportingData, setIsExportingData] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -176,6 +177,27 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
     }
   };
 
+  const handleExportMyData = async () => {
+    if (isExportingData) return;
+    setIsExportingData(true);
+    try {
+      const payload = await api.get('/api/users/me/export');
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'agendamed-meus-dados-lgpd.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Erro ao exportar dados LGPD:', error);
+    } finally {
+      setIsExportingData(false);
+    }
+  };
+
   return (
     <div className="w-full">
       {/* ============================================================ */}
@@ -292,8 +314,18 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
             <ProfileMenuItem
               icon={<Lock />}
               title="Privacidade"
-              subtitle="Senhas e segurança da conta"
+              subtitle={
+                user?.privacyVersion
+                  ? `LGPD · Consentimento ${user.privacyVersion}`
+                  : 'Senhas e segurança da conta'
+              }
               onClick={() => setIsPrivacyModalOpen(true)}
+            />
+            <ProfileMenuItem
+              icon={<Download />}
+              title={isExportingData ? 'Exportando seus dados...' : 'Exportar Meus Dados (LGPD)'}
+              subtitle="Baixar cópia completa em JSON (Art. 18)"
+              onClick={() => void handleExportMyData()}
             />
 
             <div className="mt-6 mb-4 space-y-2">
@@ -533,6 +565,12 @@ export function ProfileScreen({ onLogout }: ProfileScreenProps) {
                   onClick={() => {
                     if (onLogout) onLogout();
                   }}
+                />
+                <ProfileMenuItem
+                  icon={<Download />}
+                  title={isExportingData ? 'Exportando seus dados...' : 'Exportar Meus Dados (LGPD)'}
+                  subtitle="Baixar cópia completa em JSON (Art. 18)"
+                  onClick={() => void handleExportMyData()}
                 />
                 <ProfileMenuItem
                   icon={<Trash2 />}

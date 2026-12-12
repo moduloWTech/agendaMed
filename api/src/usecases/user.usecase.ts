@@ -178,6 +178,132 @@ export class UserUseCase {
     }
   }
 
+  async exportOwnData(userId: string, db: typeof prisma = prisma) {
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      throw new Error('Usuário não encontrado.');
+    }
+
+    let patients: any[] = [];
+    let medications: any[] = [];
+    let medicationHistory: any[] = [];
+    let appointments: any[] = [];
+    let documents: any[] = [];
+
+    if (user.tenantId) {
+      const patientWhere =
+        user.role === 'ADMIN'
+          ? { tenantId: user.tenantId }
+          : { tenantId: user.tenantId, users: { some: { id: user.id } } };
+
+      patients = await db.patient.findMany({
+        where: patientWhere,
+        select: {
+          id: true,
+          name: true,
+          birthDate: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+
+      const patientIds = patients.map((p) => p.id);
+      if (patientIds.length > 0) {
+        [medications, medicationHistory, appointments, documents] = await Promise.all([
+          db.medication.findMany({
+            where: { patientId: { in: patientIds } },
+            select: {
+              id: true,
+              patientId: true,
+              name: true,
+              dosage: true,
+              frequency: true,
+              startDate: true,
+              startTime: true,
+              times: true,
+              instructions: true,
+              active: true,
+              createdAt: true,
+            },
+            orderBy: { createdAt: 'asc' },
+          }),
+          db.medicationHistory.findMany({
+            where: { patientId: { in: patientIds } },
+            select: {
+              id: true,
+              medicationId: true,
+              patientId: true,
+              date: true,
+              time: true,
+              takenAt: true,
+            },
+            orderBy: { takenAt: 'desc' },
+          }),
+          db.appointment.findMany({
+            where: { patientId: { in: patientIds } },
+            select: {
+              id: true,
+              patientId: true,
+              specialty: true,
+              doctorName: true,
+              date: true,
+              time: true,
+              location: true,
+              notes: true,
+              createdAt: true,
+            },
+            orderBy: { date: 'desc' },
+          }),
+          db.document.findMany({
+            where: { patientId: { in: patientIds } },
+            select: {
+              id: true,
+              patientId: true,
+              title: true,
+              category: true,
+              date: true,
+              createdAt: true,
+            },
+            orderBy: { date: 'desc' },
+          }),
+        ]);
+      }
+    }
+
+    return {
+      exportedAt: new Date().toISOString(),
+      format: 'AgendaMed-LGPD-Export-v1',
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phoneWhats: user.phoneWhats,
+        role: user.role,
+        createdAt: user.createdAt,
+        preferences: {
+          darkMode: user.darkMode,
+          defaultIntensiveAlerts: user.defaultIntensiveAlerts,
+          defaultAlertAdvance: user.defaultAlertAdvance,
+          syncGoogle: user.syncGoogle,
+        },
+        lgpdConsent: {
+          termsAcceptedAt: user.termsAcceptedAt,
+          termsVersion: user.termsVersion,
+          privacyAcceptedAt: user.privacyAcceptedAt,
+          privacyVersion: user.privacyVersion,
+          healthDataConsentAt: user.healthDataConsentAt,
+        },
+      },
+      familyData: {
+        patients,
+        medications,
+        medicationHistory,
+        appointments,
+        documents,
+      },
+    };
+  }
+
   async recordConsent(userId: string, data: any): Promise<User> {
     const { CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION } = await import('../config/legal');
     const schema = z.object({

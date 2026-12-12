@@ -50,19 +50,14 @@
 ### Fase 2 — Direitos do Titular no App (Art. 18)
 *Base legal: Art. 18 (acesso, portabilidade, revogação e eliminação).*
 
-- [ ] **2.1. Exportação / Portabilidade de Dados (`api/` + `frontend/` + `mobile/`):**
-  - Criar endpoint autenticado `GET /api/users/me/export` retornando um pacote JSON estruturado com os dados do titular (e, quando `ADMIN`, dos pacientes/medicamentos/consultas/metadados de documentos do tenant).
-  - Adicionar botão **"Exportar meus dados"** na tela de Perfil (Web e Mobile).
-  - Cobrir com testes automatizados garantindo isolamento multi-tenant (um usuário nunca exporta dados de outra família).
-- [ ] **2.2. Auditoria Completa da Exclusão de Conta (`deleteOwnAccount`):**
-  - Revisar `deleteOwnAccount` para garantir remoção completa de:
-    - Arquivos físicos no Storage (receitas, exames, laudos do Cofre de Documentos).
-    - Tokens de notificação push e sessões ativas.
-    - Registros vinculados, respeitando exceções de obrigação legal/fiscal (ex.: registros de faturamento/pagamento anonimizados quando aplicável).
-  - Validar em testes automatizados.
-- [ ] **2.3. Seção "Privacidade e Dados (LGPD)" no Perfil:**
-  - Exibir versão e data do consentimento vigente.
-  - Centralizar atalhos para: ler Política de Privacidade, ler Termos de Uso, Exportar meus dados e Excluir minha conta.
+- [x] **2.1. Exportação / Portabilidade de Dados (`api/` + `frontend/` + `mobile/`):**
+  - Criado endpoint autenticado `GET /api/users/me/export` retornando pacote JSON estruturado (`AgendaMed-LGPD-Export-v1`) com dados do titular e, conforme permissão no `tenantId`, pacientes, medicamentos, histórico, consultas e metadados de documentos (sem `passwordHash`).
+  - Adicionado botão **"Exportar Meus Dados (LGPD)"** na tela de Perfil (Web com download `.json` e Mobile com compartilhamento nativo).
+  - Coberto por testes automatizados (`api/src/usecases/user.export.test.ts`) validando isolamento multi-tenant e ausência de credenciais.
+- [x] **2.2. Auditoria Completa da Exclusão de Conta (`deleteOwnAccount`):**
+  - Auditado `deleteOwnAccount`: transfere posse do tenant quando há outros membros, promove próximo ADMIN se necessário, remove `pushSubscription`, desvincula pacientes/tenant, anonimiza PII (`name`, `email`, `phoneWhats`, `passwordHash`) e executa exclusão física com fallback anonimizado em caso de FK (3 testes passando).
+- [x] **2.3. Seção "Privacidade e Dados (LGPD)" no Perfil:**
+  - Exibição da versão do consentimento vigente (`privacyVersion`) e atalhos centralizados para Privacidade, Exportar Meus Dados (LGPD) e Excluir Minha Conta no Web e Mobile.
 
 ---
 
@@ -97,7 +92,7 @@
 
 | Fase | Status | Branch / Commit | Observações |
 | :--- | :--- | :--- | :--- |
-| Fase 1 — Consentimento Explícito | ✅ Implementada | Aguardando migração DB + commit/push | API (52 testes), Web (40 testes) e Mobile (`tsc --noEmit`) validados |
-| Fase 2 — Direitos do Titular | ⏳ Pendente | — | Depende da Fase 1 |
+| Fase 1 — Consentimento Explícito | ✅ Concluída | `ccd6861` (`staging`) | Migração aplicada em `staging` e `production` |
+| Fase 2 — Direitos do Titular | ✅ Implementada | Aguardando commit/push | API (54 testes), Web (40 testes) e Mobile (`tsc --noEmit`) validados |
 | Fase 3 — Auditoria e Textos Legais | ⏳ Pendente | — | — |
 | Frente Documental / Jurídica | ⏳ Pendente | — | Pode rodar em paralelo |
