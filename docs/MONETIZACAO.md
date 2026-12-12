@@ -29,13 +29,13 @@ O banco atual não contém dados reais e pode ser usado nos testes, conforme dec
    ```dotenv
    BILLING_ENABLED=true
    BILLING_ENROLL_NEW_TENANTS=true
-   BILLING_FRONTEND_URL=https://agendamed.moduloweb.com.br
+   BILLING_FRONTEND_URL=https://agendamed.mwtechnology.com.br
    MP_ACCESS_TOKEN=<credencial-do-vendedor-de-teste>
    MP_WEBHOOK_SECRET=<segredo-de-webhooks>
    MP_LIVE_MODE=false
    ```
 
-4. Manter VITE_API_URL apontando para a API atual, definir VITE_BILLING_ENABLED=true no frontend e fazer um novo build. FRONTEND_URL na API deve permitir a origem `https://agendamed.moduloweb.com.br` em CORS.
+4. Manter VITE_API_URL apontando para a API atual, definir VITE_BILLING_ENABLED=true no frontend e fazer um novo build. FRONTEND_URL na API deve permitir a origem `https://agendamed.mwtechnology.com.br` em CORS.
 5. Configurar Webhooks no painel Mercado Pago para `https://agendamed-836598383155.us-central1.run.app/api/billing/webhook`, tópicos `subscription_preapproval`, `subscription_authorized_payment` e `payment`. Usar notificações Webhooks assinadas, não IPN.
 6. Criar uma nova conta no app. Ela terá BillingAccount e plano gratuito. Acessar “Plano da família” no perfil ou `/assinatura`.
 7. Testar assinatura com comprador/cartão de teste aceitos pelo Mercado Pago. Conferir recebimento do webhook e clicar em “Atualizar situação do pagamento” no retorno. Não há liberação pelo parâmetro de retorno da URL.

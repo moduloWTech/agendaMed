@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import type { ThemePalette } from '../../theme/tokens';
 import { FeedbackModal } from './FeedbackModal';
 
-const baseUrl = 'https://agendamed.moduloweb.com.br';
+const baseUrl = (process.env.EXPO_PUBLIC_WEB_URL || 'https://agendamed.mwtechnology.com.br').replace(/\/$/, '');
 const links = [
   { path: '/privacidade', label: 'Política de Privacidade' },
   { path: '/termos', label: 'Termos de Uso' },

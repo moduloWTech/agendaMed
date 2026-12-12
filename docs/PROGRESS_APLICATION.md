@@ -102,7 +102,7 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
   - *Cancelamento Automático:* Para no exato segundo em que qualquer familiar/cuidador confirmar a dose no app.
 
 ### 🚀 Infraestrutura & Nuvem (Custo $0,00/mês)
-- **Frontend (Vercel):** Hospedado no domínio `agendamed.moduloweb.com.br` com CDN global e PWA Service Worker atualizado.
+- **Frontend (Vercel):** Hospedado no domínio `agendamed.mwtechnology.com.br` com CDN global e PWA Service Worker atualizado.
 - **Backend (Google Cloud Run):** Container Docker escalável operando no *Always Free Tier* do Google Cloud (`us-central1`), com tempo de resposta em milissegundos e SSL nativo.
 - **Disparador Automático (Google Cloud Scheduler):** Job rodando a cada 1 minuto (`* * * * *`) no fuso `America/Fortaleza`.
 - **Banco de Dados & Storage (Supabase):** PostgreSQL relacional com tipagem Prisma e bucket seguro para fotos de receitas e documentos.

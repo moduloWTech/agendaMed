@@ -205,7 +205,7 @@ async function main() {
       title: 'Receita Médica - Losartana e Metformina (Dr. Roberto Santos)',
       category: 'RECEITA',
       date: new Date('2026-07-15T00:00:00Z'),
-      fileUrl: 'https://agendamed.moduloweb.com.br/assets/login-bg-itVKTsK2.png',
+      fileUrl: 'https://agendamed.mwtechnology.com.br/assets/login-bg-itVKTsK2.png',
       patientId: patient.id,
     },
   });
@@ -215,7 +215,7 @@ async function main() {
       title: 'Exame de Sangue - Hemograma & Glicemia em Jejum',
       category: 'EXAME',
       date: new Date('2026-08-01T00:00:00Z'),
-      fileUrl: 'https://agendamed.moduloweb.com.br/assets/login-bg-itVKTsK2.png',
+      fileUrl: 'https://agendamed.mwtechnology.com.br/assets/login-bg-itVKTsK2.png',
       patientId: patient.id,
     },
   });

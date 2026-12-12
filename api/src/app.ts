@@ -77,7 +77,7 @@ export class App {
     });
 
     const allowedOrigins = [
-      'https://agendamed.moduloweb.com.br',
+      'https://agendamed.mwtechnology.com.br',
       process.env.FRONTEND_URL,
       ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
     ].filter((origin): origin is string => Boolean(origin));
