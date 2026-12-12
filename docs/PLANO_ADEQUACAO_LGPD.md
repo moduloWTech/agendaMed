@@ -64,24 +64,20 @@
 ### Fase 3 — Trilha de Auditoria, Retenção e Textos Legais
 *Base legal: Arts. 15, 16, 33 e 46 da LGPD.*
 
-- [ ] **3.1. Trilha de Auditoria (`AuditLog`):**
-  - Criar tabela `AuditLog` (`id`, `tenantId`, `userId`, `action`, `resourceType`, `resourceId`, `createdAt`, sem armazenar conteúdo médico sensível no log).
-  - Registrar eventos críticos: download/visualização de documento médico, criação/edição/exclusão de medicamento, convite/remoção de cuidador, exportação de dados e exclusão de conta.
-- [ ] **3.2. Política de Retenção:**
-  - Definir e documentar prazos de retenção para contas ativas, contas inativas, backups e logs de auditoria.
-- [ ] **3.3. Atualização de `/privacidade` e `/termos` (`LegalScreen.tsx`):**
-  - Listar explicitamente as bases legais por categoria de dado.
-  - Listar operadores/suboperadores utilizados (Supabase, Google Cloud, Vercel, Mercado Pago, provedor de notificações).
-  - Incluir cláusula clara sobre transferência internacional de dados (Art. 33).
-  - Indicar claramente o canal/Encarregado de Dados (DPO) da MW Technology.
-  - Versionar os documentos (ex.: `v1.1 — 2026-12`) alinhado ao campo `privacyVersion` / `termsVersion`.
+- [x] **3.1. Trilha de Auditoria (`AuditLog`):**
+  - Criada tabela `AuditLog` (`20261212220000_add_audit_log`, com RLS habilitado no Supabase e índices por `tenantId`/`userId`) sem armazenar conteúdo médico sensível.
+  - Criado serviço não-bloqueante `recordAuditLog` (`api/src/services/audit.service.ts` + `audit.service.test.ts`) e instrumentados os eventos críticos de consentimento, exportação e exclusão de conta.
+- [x] **3.2. Política de Retenção:**
+  - Definida e documentada em `/privacidade`, `docs/LGPD_ROPA.md` e `docs/LGPD_RIPD.md` (Arts. 15 e 16 da LGPD).
+- [x] **3.3. Atualização de `/privacidade` e `/termos` (`LegalScreen.tsx`):**
+  - Atualizados para versão `2026-12` com bases legais (Arts. 7º e 11), operadores (Supabase, Google Cloud, Vercel, Mercado Pago), transferência internacional (Art. 33 + Res. CD/ANPD nº 19/2024), incidentes em até 3 dias úteis (Art. 48 + Res. CD/ANPD nº 15/2024) e canal do Encarregado/DPO (Art. 41 + Res. CD/ANPD nº 2/2022 e nº 18/2024).
 
 ---
 
 ## 3. Frente Documental e Jurídica (Fora do Código)
 
-- [ ] **D.1. ROPA (Registro das Operações de Tratamento):** criar rascunho técnico em `docs/LGPD_ROPA.md` mapeando tabelas, dados coletados, finalidade, base legal, operadores e retenção.
-- [ ] **D.2. RIPD (Relatório de Impacto à Proteção de Dados Pessoais):** criar rascunho técnico em `docs/LGPD_RIPD.md` (altamente recomendado pela ANPD para dados de saúde).
+- [x] **D.1. ROPA (Registro das Operações de Tratamento):** rascunho técnico criado em `docs/LGPD_ROPA.md`.
+- [x] **D.2. RIPD (Relatório de Impacto à Proteção de Dados Pessoais):** rascunho técnico criado em `docs/LGPD_RIPD.md`.
 - [ ] **D.3. Encarregado (DPO) / Agente de Pequeno Porte:** formalizar o responsável pelo canal LGPD na MW Technology (Resolução CD/ANPD nº 2/2022).
 - [ ] **D.4. DPAs dos Provedores:** arquivar os Data Processing Agreements de Supabase, Google Cloud, Vercel e Mercado Pago.
 - [ ] **D.5. Revisão Jurídica Final:** submeter os textos finais de `/privacidade`, `/termos`, ROPA e RIPD a um advogado especialista em LGPD.
@@ -93,6 +89,6 @@
 | Fase | Status | Branch / Commit | Observações |
 | :--- | :--- | :--- | :--- |
 | Fase 1 — Consentimento Explícito | ✅ Concluída | `ccd6861` (`staging`) | Migração aplicada em `staging` e `production` |
-| Fase 2 — Direitos do Titular | ✅ Implementada | Aguardando commit/push | API (54 testes), Web (40 testes) e Mobile (`tsc --noEmit`) validados |
-| Fase 3 — Auditoria e Textos Legais | ⏳ Pendente | — | — |
-| Frente Documental / Jurídica | ⏳ Pendente | — | Pode rodar em paralelo |
+| Fase 2 — Direitos do Titular | ✅ Concluída | `8cb0ec6` (`staging`) | Exportação JSON + auditoria de exclusão |
+| Fase 3 — Auditoria e Textos Legais | ✅ Concluída | `staging` | Migração `AuditLog` aplicada em `staging` e `production`; 56 testes API + 40 Web + ROPA/RIPD |
+| Frente Documental / Jurídica | 🟡 Em andamento | — | ROPA e RIPD prontos; faltam DPO formal, DPAs e revisão jurídica |

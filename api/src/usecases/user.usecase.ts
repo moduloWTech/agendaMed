@@ -1,6 +1,7 @@
 import { IUserRepository } from '../interfaces/user.interface';
 import { z } from 'zod';
 import { getRequiredEnv } from '../config/env';
+import { recordAuditLog } from '../services/audit.service';
 import type { User } from '../generated/prisma/client';
 import { prisma } from '../DB/prisma.config';
 
@@ -176,6 +177,14 @@ export class UserUseCase {
     } catch {
       // Mantém registro anonimizado e inacessível
     }
+
+    await recordAuditLog({
+      tenantId: user.tenantId,
+      userId: null,
+      action: 'USER_ACCOUNT_DELETED',
+      resourceType: 'User',
+      resourceId: userId,
+    });
   }
 
   async exportOwnData(userId: string, db: typeof prisma = prisma) {
@@ -270,6 +279,17 @@ export class UserUseCase {
       }
     }
 
+    await recordAuditLog(
+      {
+        tenantId: user.tenantId,
+        userId: user.id,
+        action: 'USER_DATA_EXPORTED',
+        resourceType: 'User',
+        resourceId: user.id,
+      },
+      db
+    );
+
     return {
       exportedAt: new Date().toISOString(),
       format: 'AgendaMed-LGPD-Export-v1',
@@ -327,13 +347,23 @@ export class UserUseCase {
     }
 
     const now = new Date();
-    return await this.userRepository.update(userId, {
+    const updated = await this.userRepository.update(userId, {
       termsAcceptedAt: now,
       termsVersion: parsed.termsVersion || CURRENT_TERMS_VERSION,
       privacyAcceptedAt: now,
       privacyVersion: parsed.privacyVersion || CURRENT_PRIVACY_VERSION,
       healthDataConsentAt: now,
     });
+
+    await recordAuditLog({
+      tenantId: user.tenantId,
+      userId: user.id,
+      action: 'USER_CONSENT_RECORDED',
+      resourceType: 'User',
+      resourceId: user.id,
+    });
+
+    return updated;
   }
 
   async updatePreferences(id: string, data: any): Promise<User> {

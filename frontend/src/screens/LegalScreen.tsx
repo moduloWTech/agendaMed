@@ -5,59 +5,59 @@ import logoImg from '../assets/logo.png';
 const documents = {
   privacy: {
     title: 'Política de Privacidade',
-    badge: 'LGPD & Transparência',
-    subtitle: 'Entenda como protegemos, armazenamos e tratamos os dados da sua família no AgendaMed.',
+    badge: 'LGPD & Transparência · Versão 2026-12',
+    subtitle: 'Entenda como a MW Technology protege, armazena e trata os dados pessoais e sensíveis de saúde da sua família no AgendaMed (Lei nº 13.709/2018 — LGPD).',
     sections: [
       [
-        'Dados tratados',
-        'O AgendaMed usa dados de cadastro, como nome, e-mail e telefone, para identificar a conta e permitir o acesso. Os usuários podem registrar informações do paciente, medicamentos, doses, consultas e documentos. Esses registros podem conter dados sensíveis de saúde. O serviço também utiliza informações de sessão e, quando habilitadas, permissões e dados técnicos para enviar notificações.',
+        '1. Controlador e Dados Tratados (Art. 5º, I e II)',
+        'A MW Technology atua como controladora dos dados pessoais tratados no AgendaMed. Coletamos dados cadastrais (nome, e-mail, telefone/WhatsApp e credenciais de acesso) e, mediante sua inserção voluntária, dados relacionados ao paciente (nome, data de nascimento, medicamentos, doses, consultas, exames e documentos anexados), os quais incluem dados pessoais sensíveis de saúde. Também tratamos dados técnicos de sessão, preferências e tokens de notificação quando autorizados.',
       ],
       [
-        'Finalidades',
-        'Usamos os dados para operar a conta, administrar o acesso de familiares e cuidadores, organizar a agenda, armazenar documentos, gerar relatórios e enviar lembretes. Também podemos tratar dados para prestar suporte, proteger o serviço e cumprir obrigações legais, conforme a hipótese legal aplicável a cada finalidade.',
+        '2. Finalidades e Bases Legais (Arts. 7º e 11 da LGPD)',
+        'Os dados cadastrais e de autenticação são tratados com base na execução de contrato (Art. 7º, V) e cumprimento de obrigação legal/fiscal em assinaturas (Art. 7º, II). Os dados sensíveis de saúde são tratados exclusivamente mediante seu consentimento específico e destacado (Art. 11, I), registrado com data e versão na criação da conta ou confirmação em tela, para organizar medicamentos, consultas, lembretes, relatórios e o cofre de documentos da família.',
       ],
       [
-        'Acesso e fornecedores',
-        'A equipe vinculada ao paciente pode acessar os registros conforme as permissões da família. Fornecedores de infraestrutura, armazenamento, autenticação e notificações processam dados conforme o serviço utilizado. Ao escolher entrar com Google, o AgendaMed recebe os dados necessários para autenticar a conta.',
+        '3. Operadores e Transferência Internacional (Art. 33 e Res. CD/ANPD nº 19/2024)',
+        'A equipe vinculada ao paciente acessa os registros conforme as permissões definidas pelo administrador da família. Para operar com segurança, utilizamos operadores de infraestrutura e pagamento: Supabase (banco de dados PostgreSQL e armazenamento de arquivos), Google Cloud (hospedagem de API e autenticação Google OAuth), Vercel (hospedagem da interface web) e Mercado Pago (processamento de assinaturas). Parte dessa infraestrutura opera em servidores nos Estados Unidos; essa transferência internacional ocorre sob salvaguardas contratuais e cláusulas-padrão aplicáveis (Art. 33 da LGPD e Resolução CD/ANPD nº 19/2024).',
       ],
       [
-        'Permissões do dispositivo',
-        'A câmera, a galeria e o seletor de arquivos são usados quando você decide anexar conteúdo. As notificações podem ser ativadas ou desativadas nas configurações do dispositivo.',
+        '4. Retenção, Término e Eliminação (Arts. 15 e 16 da LGPD)',
+        'Os dados são mantidos enquanto sua conta estiver ativa e forem necessários às finalidades informadas. Ao encerrar sua conta ou revogar o consentimento, seus dados pessoais são eliminados ou anonimizados de forma irreversível (Art. 16), ressalvadas as hipóteses de conservação estritamente necessárias ao cumprimento de obrigação legal ou regulatória (como registros fiscais de pagamentos) e logs técnicos anonimizados.',
       ],
       [
-        'Conservação e segurança',
-        'Os dados são mantidos enquanto necessários às finalidades descritas, observadas as obrigações legais e as situações de conservação autorizadas pela LGPD. O AgendaMed usa HTTPS e controles de acesso por conta e equipe.',
+        '5. Segurança da Informação e Incidentes (Arts. 46 e 48 e Res. CD/ANPD nº 15/2024)',
+        'Adotamos medidas técnicas e administrativas compatíveis com dados sensíveis de saúde: criptografia em trânsito (HTTPS/TLS), senhas armazenadas com hash seguro, isolamento multi-tenant com Row Level Security (RLS) no banco de dados, controle de acesso por perfil (Administrador e Cuidador) e trilha de auditoria de eventos críticos sem exposição de conteúdo clínico. Em caso de incidente de segurança com risco ou dano relevante, a MW Technology comunicará a ANPD e os titulares afetados no prazo legal de até 3 dias úteis (Art. 48 e Resolução CD/ANPD nº 15/2024).',
       ],
       [
-        'Seus direitos',
-        'Você pode solicitar confirmação do tratamento, acesso, correção e informações sobre compartilhamento. Conforme o caso, também pode solicitar portabilidade, eliminação, anonimização ou bloqueio de dados, além de revogar o consentimento quando ele for a base do tratamento. Você também pode excluir sua conta diretamente em Perfil → Excluir Minha Conta ou usar o contato abaixo para encaminhar a solicitação à MW Technology.',
+        '6. Seus Direitos e Encarregado / Canal LGPD (Arts. 18 e 41)',
+        'Você pode exercer a qualquer momento os direitos do Art. 18 da LGPD: confirmação de tratamento, acesso, correção, portabilidade, eliminação, informação sobre compartilhamento e revogação do consentimento. Diretamente no aplicativo, você pode baixar uma cópia estruturada em JSON em Perfil → Exportar Meus Dados (LGPD) e encerrar sua conta em Perfil → Excluir Minha Conta. Para demais solicitações, utilize o Canal Oficial de Encarregado (DPO) / LGPD da MW Technology abaixo (Resoluções CD/ANPD nº 2/2022 e nº 18/2024).',
       ],
     ],
   },
   terms: {
     title: 'Termos de Uso',
-    badge: 'Regras da Plataforma',
+    badge: 'Regras da Plataforma · Versão 2026-12',
     subtitle: 'Condições claras e transparentes para o uso seguro do AgendaMed por familiares e cuidadores.',
     sections: [
       [
-        'O serviço',
-        'O AgendaMed, mantido pela MW Technology, ajuda a organizar medicamentos, consultas, documentos e lembretes de cuidado. Use os registros e lembretes como apoio à organização. Em caso de dúvidas sobre tratamento, doses ou horários, consulte o profissional de saúde responsável.',
+        '1. Objeto e Natureza do Serviço',
+        'O AgendaMed, mantido pela MW Technology, é uma ferramenta de apoio à organização de medicamentos, consultas, documentos e lembretes de cuidado familiar. O aplicativo não presta atendimento médico, não realiza diagnósticos e não substitui a orientação de profissionais de saúde.',
       ],
       [
-        'Conta e equipe de cuidado',
-        'Mantenha seus dados de cadastro atualizados e proteja suas credenciais. Convide apenas pessoas autorizadas a participar do cuidado e revise os acessos da equipe quando necessário. Cadastre dados de terceiros somente quando estiver autorizado a fazê-lo.',
+        '2. Conta, Consentimento e Equipe de Cuidado',
+        'Para criar uma conta, o usuário deve fornecer informações verdadeiras, proteger suas credenciais e manifestar consentimento explícito para o tratamento de dados sensíveis de saúde (LGPD, Art. 11). Ao cadastrar dados de terceiros (como familiares ou pacientes sob seus cuidados), você declara possuir autorização legal ou familiar para fazê-lo.',
       ],
       [
-        'Registros e lembretes',
-        'Confira os dados cadastrados com a prescrição e as orientações da equipe de saúde. A entrega de lembretes depende das permissões, da configuração do dispositivo e, quando aplicável, da conexão com a internet. Acompanhe os horários pelos meios indicados pela equipe de saúde.',
+        '3. Registros, Documentos e Lembretes',
+        'Confira sempre os horários e dosagens cadastrados com a prescrição médica oficial. A entrega de notificações depende das permissões concedidas, da configuração do sistema operacional e da conectividade do dispositivo. Não utilize o aplicativo como único meio de controle para tratamentos críticos.',
       ],
       [
-        'Uso da plataforma',
-        'Use o serviço para fins lícitos e respeite a privacidade das demais pessoas. Preserve a segurança das contas e acesse apenas dados e recursos para os quais você tem autorização.',
+        '4. Uso Adequado e Segurança',
+        'Use o serviço exclusivamente para fins lícitos e respeite a privacidade dos demais membros da família. É proibido tentar acessar dados de terceiros, contornar controles de segurança ou compartilhar credenciais de forma indevida.',
       ],
       [
-        'Planos e privacidade',
-        'Os recursos disponíveis dependem do plano apresentado na sua conta. Consulte as condições exibidas antes de contratar. A Política de Privacidade descreve como o AgendaMed trata dados pessoais.',
+        '5. Planos, Assinaturas e Privacidade',
+        'Os recursos disponíveis dependem do plano ativo na conta (Gratuito ou Família). As condições comerciais são exibidas antes de qualquer contratação. O tratamento de dados pessoais e sensíveis segue integralmente a nossa Política de Privacidade vigente (versão 2026-12).',
       ],
     ],
   },

@@ -150,3 +150,17 @@ model BillingAccount {
   uploadedBytes Int @default(0)
   updatedAt DateTime @updatedAt
 }
+
+// Trilha de auditoria LGPD (Art. 46) — armazena apenas metadados de eventos críticos, sem dados clínicos sensíveis.
+model AuditLog {
+  id           String   @id @default(uuid())
+  tenantId     String?
+  userId       String?
+  action       String
+  resourceType String
+  resourceId   String?
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
+}

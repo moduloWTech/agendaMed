@@ -6,6 +6,12 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 1. O que já foi feito (Concluído) ✅
 
+### Adequação à LGPD — Fase 3 (Auditoria, Segurança e Textos Legais)
+
+- Criada a tabela `AuditLog` (`20261212220000_add_audit_log`, já aplicada em `staging` e `production` com RLS habilitado no Supabase) e o serviço não-bloqueante `recordAuditLog` (`audit.service.ts` + `audit.service.test.ts` — 56/56 testes na API), registrando eventos críticos de consentimento, exportação e exclusão sem armazenar dados clínicos.
+- Atualizados `/privacidade` e `/termos` (`LegalScreen.tsx`, versão `2026-12`) com bases legais completas (Arts. 7º e 11), operadores e transferência internacional (Art. 33 + Res. CD/ANPD nº 19/2024), política de retenção (Arts. 15 e 16), comunicação de incidentes em até 3 dias úteis (Art. 48 + Res. CD/ANPD nº 15/2024) e canal do Encarregado/DPO (Art. 41 + Res. CD/ANPD nº 2/2022 e nº 18/2024).
+- Gerados os rascunhos técnicos de governança [LGPD_ROPA.md](LGPD_ROPA.md) e [LGPD_RIPD.md](LGPD_RIPD.md) para revisão jurídica final.
+
 ### Adequação à LGPD — Fase 2 (Direitos do Titular — Art. 18)
 
 - Implementada a rota autenticada `GET /api/users/me/export` (`AgendaMed-LGPD-Export-v1`) com exportação estruturada dos dados do titular e da família, respeitando isolamento estrito por `tenantId` (e vínculos de paciente para cuidadores) e sem expor credenciais (`user.export.test.ts` — 54/54 testes na API).
