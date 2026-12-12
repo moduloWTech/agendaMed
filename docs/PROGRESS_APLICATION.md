@@ -6,6 +6,12 @@ Este documento registra o histórico de desenvolvimento, a situação atual da a
 
 ## 1. O que já foi feito (Concluído) ✅
 
+### Landing Page Pública do Programa Beta (`/beta`)
+
+- Implementada a rota pública `/beta` no `frontend/` (`BetaLandingScreen.tsx`, `betaLinks.ts` e registro em `main.tsx` antes do `AuthProvider`), acessível sem login e preservada ao recarregar a página.
+- Estrutura completa conforme [LANDING_PAGE_BETA.md](LANDING_PAGE_BETA.md): cabeçalho fixo com CTA *Quero participar*, Hero vibrante com apresentação do app (sem apelo de venda), 6 benefícios, vitrine acolhedora, seção `#participar` em 2 passos com reforço em destaque para usar a mesma conta Google nos dois passos, orientações de 15 dias + feedback/suporte, FAQ e rodapé institucional.
+- Validada com 40/40 testes unitários (`npm test -- --run`) e build de produção (`npm run build`) sem erros.
+
 ### Bônus do plano Família no Android
 
 - O Perfil Android distingue o bônus do plano pago vigente, mostra a contagem de dias e informa o retorno ao Gratuito sem cobrança. Após o vencimento, o administrador recebe orientação para assinar na web. O código ainda precisa ser publicado em um novo AAB.
