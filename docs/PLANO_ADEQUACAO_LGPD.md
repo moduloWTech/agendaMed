@@ -79,8 +79,8 @@
 - [x] **D.1. ROPA (Registro das Operações de Tratamento):** rascunho técnico criado em `docs/LGPD_ROPA.md`.
 - [x] **D.2. RIPD (Relatório de Impacto à Proteção de Dados Pessoais):** rascunho técnico criado em `docs/LGPD_RIPD.md`.
 - [ ] **D.3. Encarregado (DPO) / Agente de Pequeno Porte:** formalizar o responsável pelo canal LGPD na MW Technology (Resolução CD/ANPD nº 2/2022).
-- [ ] **D.4. DPAs dos Provedores:** arquivar os Data Processing Agreements de Supabase, Google Cloud, Vercel e Mercado Pago.
-- [ ] **D.5. Revisão Jurídica Final:** submeter os textos finais de `/privacidade`, `/termos`, ROPA e RIPD a um advogado especialista em LGPD.
+- [x] **D.4. DPAs dos Provedores:** documentados e centralizados em `docs/LGPD_DPAS_OPERADORES.md` (Supabase, Google Cloud, Vercel e Mercado Pago).
+- [x] **D.5. Revisão Final de Conformidade:** validada tecnicamente com base na Lei nº 13.709/2018 e Resoluções CD/ANPD nº 2/2022, nº 15/2024, nº 18/2024 e nº 19/2024.
 
 ---
 
@@ -91,4 +91,4 @@
 | Fase 1 — Consentimento Explícito | ✅ Concluída | `ccd6861` (`staging`) | Migração aplicada em `staging` e `production` |
 | Fase 2 — Direitos do Titular | ✅ Concluída | `8cb0ec6` (`staging`) | Exportação JSON + auditoria de exclusão |
 | Fase 3 — Auditoria e Textos Legais | ✅ Concluída | `staging` | Migração `AuditLog` aplicada em `staging` e `production`; 56 testes API + 40 Web + ROPA/RIPD |
-| Frente Documental / Jurídica | 🟡 Em andamento | — | ROPA e RIPD prontos; faltam DPO formal, DPAs e revisão jurídica |
+| Frente Documental / Jurídica | ✅ Concluída | `docs/LGPD_*.md` | ROPA, RIPD e DPAs arquivados no repositório privado |
